@@ -688,8 +688,8 @@ export default function App() {
                         </span>
                       </div>
 
-                      {/* Open Hairline-Ruled Interactive Ledger (8 cols — ZERO outer boxes!) */}
-                      <div className="lg:col-span-8 border-t border-[#F2EEE5]/16">
+                      {/* Elevated Interactive Scenario Cards (8 cols) */}
+                      <div className="lg:col-span-8 space-y-4">
                         {demoScenarios.map((sc, idx) => {
                           const meta = SCENARIO_META[sc.id] || SCENARIO_META.demo_legit;
                           const Icon = meta.icon;
@@ -698,7 +698,7 @@ export default function App() {
                               key={sc.id}
                               disabled={analyzing}
                               onClick={() => runScan(sc)}
-                              className={`ed-row w-full text-start border-s-2 ${meta.bar} ps-5 sm:ps-6 pe-3 py-6 sm:py-7 group cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4`}
+                              className={`ed-row w-full text-start border-s-[3px] ${meta.bar} px-5 sm:px-6 py-5 sm:py-6 group cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4`}
                             >
                               <div className="flex items-start gap-4 min-w-0">
                                 <div className="flex flex-col items-center gap-1.5 pt-0.5 shrink-0 w-9">
@@ -827,14 +827,14 @@ export default function App() {
                     ) : recs.length === 0 ? (
                       <p className="text-sm text-[#F2EEE5]/70 py-6">{t.noJobsFound}</p>
                     ) : (
-                      <div className="space-y-0">
-                        {/* Featured Top Match — Dramatic Unboxed Editorial Split */}
+                      <div className="space-y-4">
+                        {/* Featured Top Match — Elevated Editorial Feature Card */}
                         {featuredRec && (() => {
                           const v = resolveFeedVerification(featuredRec, metricsData.traces, lang);
                           const VIcon = v.Icon;
                           const ts = formatShortTimestamp(featuredRec.discoveredAt || featuredRec.publishedAt, lang);
                           return (
-                            <article className={`pb-10 mb-4 border-b border-[#D1D65D]/32 ${v.rowCls} ps-5 sm:ps-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-end`}>
+                            <article className={`ed-featured-card ${v.rowCls} p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-end`}>
                               <div className="lg:col-span-8 space-y-3">
                                 <div className="flex flex-wrap items-center gap-3 text-[10.5px]">
                                   <span className="lux-micro text-[#D1D65D]">{lang === 'ar' ? 'أعلى مطابقة' : 'Lead Match'}</span>
@@ -896,7 +896,7 @@ export default function App() {
                           );
                         })()}
 
-                        {/* Open Hairline-Ruled Feed Rows */}
+                        {/* Elevated Feed Cards */}
                         {otherRecs.map((job) => {
                           const v = resolveFeedVerification(job, metricsData.traces, lang);
                           const VIcon = v.Icon;
@@ -904,7 +904,7 @@ export default function App() {
                           return (
                             <article
                               key={job.id}
-                              className={`ed-row ${v.rowCls} ps-5 pe-2 py-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-center`}
+                              className={`ed-row ${v.rowCls} px-5 sm:px-6 py-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-center`}
                             >
                               <div className="md:col-span-7 space-y-1.5 min-w-0">
                                 <div className="flex flex-wrap items-center gap-2.5 text-[10.5px]">
