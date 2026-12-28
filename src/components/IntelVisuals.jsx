@@ -295,7 +295,7 @@ export function TelemetryOverviewChart({ metrics, traces, lang }) {
 
         {recentTraces.length === 0 ? (
           <div className="sk-lux-inset h-[108px] flex items-center justify-center text-xs text-[#F2EEE5]/68">
-            {lang === 'ar' ? 'شغّلي أي فحص لعرض رسم الأداء الحي.' : 'Run an inspection to plot live latency bars.'}
+            {lang === 'ar' ? 'شغّل أي فحص لعرض رسم الأداء الحي.' : 'Run an inspection to plot live latency bars.'}
           </div>
         ) : (
           <div className="sk-lux-inset p-3.5 h-[108px] flex items-end gap-2">

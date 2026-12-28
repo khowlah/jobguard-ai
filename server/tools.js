@@ -707,7 +707,7 @@ export async function recommendJobsForCv({
     const preSummaryAr = scam.promptInjectionDetected
       ? 'تم رصد نمط حقن أوامر محتمل في نص الإعلان. يُنصح بالفحص الكامل قبل التفاعل.'
       : scam.scamSignals.length > 0
-        ? `رُصدت ${scam.scamSignals.length} إشارة خطر نصية في الفحص المبدئي. شغّلي الفحص الكامل.`
+        ? `رُصدت ${scam.scamSignals.length} إشارة خطر نصية في الفحص المبدئي. شغّل الفحص الكامل.`
         : 'لم تظهر كلمات احتيال واضحة نصياً — لا يزال فحص DNS/RDAP الكامل مطلوباً قبل التوثيق.';
     const baseMatch = cvMatch.matchScore ?? 0;
     return {

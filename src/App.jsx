@@ -176,7 +176,7 @@ function resolveFeedVerification(job, traces, lang) {
     label: lang === 'ar' ? 'غير موثّقة بعد' : 'Unverified (Pending Scan)',
     riskLabel: lang === 'ar' ? 'بانتظار فحص DNS/RDAP' : 'Awaiting DNS/RDAP',
     finding: (lang === 'ar' ? job.preSummaryAr : job.preSummaryEn) ||
-      (lang === 'ar' ? 'لم تُفحص بعد عبر DNS/RDAP — اضغطي فحص وتقييم للتحقق الكامل.' : 'Not yet verified via DNS/RDAP — click Examine for full inspection.'),
+      (lang === 'ar' ? 'لم تُفحص بعد عبر DNS/RDAP — اضغط فحص وتقييم للتحقق الكامل.' : 'Not yet verified via DNS/RDAP — click Examine for full inspection.'),
   };
 }
 
@@ -564,7 +564,7 @@ export default function App() {
 
                         {lang === 'ar' ? (
                           <h1 className="font-editorial text-[2.3rem] sm:text-5xl lg:text-[4.15rem] font-semibold leading-[1.24] text-[#F2EEE5]">
-                            قيّمي كل فرصة
+                            قيّم كل فرصة
                             <br />
                             <span className="text-[#D1D65D]">قبل أن تغادر</span>
                             <br />
