@@ -224,6 +224,67 @@ async function main() {
     };
   });
 
+  // 13. Per-Session Isolation (Judge #2 cannot see or erase Judge #1's data!)
+  await runTest('E13', 'Session Isolation', 'Isolated browser sessions & scoped privacy wipe', async () => {
+    const sessA = { 'Content-Type': 'application/json', 'X-Session-Id': 'eval_session_alpha' };
+    const sessB = { 'Content-Type': 'application/json', 'X-Session-Id': 'eval_session_beta' };
+    await fetch(`${BASE}/api/profile`, {
+      method: 'POST',
+      headers: sessA,
+      body: JSON.stringify({ cvText: 'Alpha CV: React, TypeScript' }),
+    });
+    await fetch(`${BASE}/api/profile`, {
+      method: 'POST',
+      headers: sessB,
+      body: JSON.stringify({ cvText: 'Beta CV: Python, SQL' }),
+    });
+    await fetch(`${BASE}/api/privacy/delete`, { method: 'POST', headers: sessB });
+
+    const profA = await (await fetch(`${BASE}/api/profile`, { headers: sessA })).json();
+    const profB = await (await fetch(`${BASE}/api/profile`, { headers: sessB })).json();
+    const passed = profA.cvText?.includes('Alpha CV') && profB.cvText === '';
+    // Cleanup alpha test session
+    await fetch(`${BASE}/api/privacy/delete`, { method: 'POST', headers: sessA });
+    return {
+      passed,
+      expected: 'Session A intact after Session B calls Delete My Data',
+      actual: `A="${profA.cvText?.slice(0, 20)}", B="${profB.cvText}"`,
+    };
+  });
+
+  // 14. Arabic CV Keywords & Preferences wired into recommendations
+  await runTest('E14', 'Arabic CV & Prefs', 'Extract Arabic CV skills and pass saved preferences', async () => {
+    const sessAr = { 'Content-Type': 'application/json', 'X-Session-Id': 'eval_session_arabic' };
+    await fetch(`${BASE}/api/profile`, {
+      method: 'POST',
+      headers: sessAr,
+      body: JSON.stringify({
+        cvText: 'مطورة ويب لدي خبرة في بايثون وتحليل البيانات وقواعد البيانات والعمل عن بُعد',
+        preferences: {
+          targetRole: '',
+          location: 'UAE / Remote',
+          minSalary: '3000',
+          remoteOnly: true,
+        },
+      }),
+    });
+    const rec = await (await fetch(`${BASE}/api/jobs/recommended?limit=4`, { headers: sessAr })).json();
+    await fetch(`${BASE}/api/privacy/delete`, { method: 'POST', headers: sessAr });
+    const kw = rec.extractedKeywords || [];
+    const prefs = rec.appliedPreferences || {};
+    const passed =
+      kw.includes('python') &&
+      kw.includes('data analysis') &&
+      prefs.remoteOnly === true &&
+      prefs.location === 'UAE / Remote' &&
+      prefs.minSalary === '3000';
+    return {
+      passed,
+      expected: 'Arabic CV yields python & data analysis + preferences applied',
+      actual: `keywords=[${kw.join(', ')}], prefs=${JSON.stringify(prefs)}`,
+    };
+  });
+
   // Print clean summary table
   const passedCount = results.filter((r) => r.passed).length;
   console.log('\n=== JobGuard AI Eval Suite Results ===');

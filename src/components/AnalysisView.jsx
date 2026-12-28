@@ -14,6 +14,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { DialGauge, RiskBreakdownBar } from './IntelVisuals.jsx';
+import { apiFetch } from '../lib/session.js';
 
 const RISK_STYLES = {
   LOW: {
@@ -75,7 +76,7 @@ export default function AnalysisView({ report, lang, t, onClose, onActionDone })
     setFeedback(null);
     const idempotencyKey = reuseKey || `${report.ticketId}_${action}_${Date.now()}`;
     try {
-      const res = await fetch('/api/agent/confirm', {
+      const res = await apiFetch('/api/agent/confirm', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

@@ -1,9 +1,9 @@
 {
-  "name": "jobshield",
+  "name": "jobguard-ai",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "JobShield — AI Job Hunter & Passive Scam-Protection Agent with Human-in-the-Loop Approval",
+  "description": "JobGuard AI — AI Job Hunter & Passive Scam-Protection Agent with Human-in-the-Loop Approval",
   "scripts": {
     "dev": "node server/index.js",
     "build": "vite build",

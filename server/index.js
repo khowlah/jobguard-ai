@@ -8,6 +8,8 @@ import { fileURLToPath } from 'node:url';
 import {
   loadStore,
   saveStore,
+  getSession,
+  normalizeSessionId,
   resetDailyCounterIfNeeded,
   wipeUserData,
   createId,
@@ -24,12 +26,20 @@ const upload = multer({
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 const PORT = Number(process.env.PORT) || 8080;
-const HOST = process.env.K_SERVICE ? '0.0.0.0' : '127.0.0.1';
+const HOST =
+  process.env.HOST ||
+  (process.env.K_SERVICE || process.env.RENDER || process.env.NODE_ENV === 'production'
+    ? '0.0.0.0'
+    : '127.0.0.1');
 const RATE_LIMIT_PER_MIN = Number(process.env.RATE_LIMIT_PER_MIN) || 30;
 const MAX_DAILY_AI_CALLS = Number(process.env.MAX_DAILY_AI_CALLS) || 200;
 
-app.use(cors());
+app.use(cors({ allowedHeaders: ['Content-Type', 'X-Session-Id'] }));
 app.use(express.json({ limit: '1mb' }));
+
+function getSessionId(req) {
+  return normalizeSessionId(req.get('X-Session-Id'));
+}
 
 // Simple in-memory per-IP rate limiter (cost & abuse safeguard)
 const rateBuckets = new Map();
@@ -60,6 +70,7 @@ app.get('/api/health', (_req, res) => {
     liveChecksEnabled: LIVE_NET_ENABLED,
     monitoredSources: MONITORED_SOURCES,
     monitoredSourcesCount: MONITORED_SOURCES.length,
+    sessionIsolation: true,
   });
 });
 
@@ -68,10 +79,11 @@ app.get('/api/demo-scenarios', (_req, res) => {
   res.json({ scenarios: DEMO_SCENARIOS, sampleCv: SAMPLE_CV });
 });
 
-// Get/Save Profile & CV
-app.get('/api/profile', (_req, res) => {
+// Get/Save Profile & CV (per visitor session)
+app.get('/api/profile', (req, res) => {
   const store = loadStore();
-  res.json(store.profile);
+  const session = getSession(store, getSessionId(req));
+  res.json(session.profile);
 });
 
 app.post('/api/profile', (req, res) => {
@@ -83,18 +95,19 @@ app.post('/api/profile', (req, res) => {
     return res.status(400).json({ error: 'CV text exceeds 20,000 character limit.' });
   }
   const store = loadStore();
-  if (cvText !== undefined) store.profile.cvText = cvText.trim();
+  const session = getSession(store, getSessionId(req));
+  if (cvText !== undefined) session.profile.cvText = cvText.trim();
   if (preferences && typeof preferences === 'object') {
-    store.profile.preferences = {
+    session.profile.preferences = {
       targetRole: String(preferences.targetRole || '').slice(0, 120),
       location: String(preferences.location || 'Remote / UAE / Global').slice(0, 120),
       minSalary: String(preferences.minSalary || '').slice(0, 60),
       remoteOnly: Boolean(preferences.remoteOnly),
     };
   }
-  store.profile.updatedAt = new Date().toISOString();
+  session.profile.updatedAt = new Date().toISOString();
   saveStore(store);
-  res.json({ ok: true, profile: store.profile });
+  res.json({ ok: true, profile: session.profile });
 });
 
 // Upload CV file (PDF / TXT / MD) — memory-only, never saves raw file to disk!
@@ -129,8 +142,9 @@ app.post('/api/profile/upload-cv', rateLimit, upload.single('cv'), async (req, r
 
     if (extracted.length > 20_000) extracted = extracted.slice(0, 20_000);
     const store = loadStore();
-    store.profile.cvText = extracted;
-    store.profile.updatedAt = new Date().toISOString();
+    const session = getSession(store, getSessionId(req));
+    session.profile.cvText = extracted;
+    session.profile.updatedAt = new Date().toISOString();
     saveStore(store);
 
     res.json({
@@ -152,16 +166,21 @@ app.get('/api/jobs', rateLimit, async (req, res) => {
   res.json(result);
 });
 
-// Auto-recommended jobs matched & risk pre-screened directly against saved CV
+// Auto-recommended jobs matched & risk pre-screened directly against saved CV & preferences
 app.get('/api/jobs/recommended', rateLimit, async (req, res) => {
   const store = loadStore();
+  const session = getSession(store, getSessionId(req));
   const limit = Math.min(Math.max(Number(req.query.limit) || 6, 1), 12);
-  if (!store.profile.cvText || !store.profile.cvText.trim()) {
+  if (!session.profile.cvText || !session.profile.cvText.trim()) {
     return res.json({ status: 'no_cv', jobs: [], extractedKeywords: [], message: 'Upload or load a CV first to get personalized job recommendations.' });
   }
+  const prefs = session.profile.preferences || {};
   const result = await recommendJobsForCv({
-    cvText: store.profile.cvText,
-    targetRole: store.profile.preferences?.targetRole || '',
+    cvText: session.profile.cvText,
+    targetRole: prefs.targetRole || '',
+    location: prefs.location || '',
+    minSalary: prefs.minSalary || '',
+    remoteOnly: Boolean(prefs.remoteOnly),
     limit,
   });
   res.json(result);
@@ -179,9 +198,10 @@ app.post('/api/agent/analyze', rateLimit, async (req, res) => {
   }
 
   const store = loadStore();
+  const session = getSession(store, getSessionId(req));
   resetDailyCounterIfNeeded(store);
-  const canUseAi = store.metrics.dailyAiCallsCount < MAX_DAILY_AI_CALLS;
-  const cvText = typeof body.cvText === 'string' && body.cvText.trim() ? body.cvText : store.profile.cvText;
+  const canUseAi = store.global.dailyAiCallsCount < MAX_DAILY_AI_CALLS;
+  const cvText = typeof body.cvText === 'string' && body.cvText.trim() ? body.cvText : session.profile.cvText;
 
   try {
     const result = await runJobGuardAgent({
@@ -199,9 +219,9 @@ app.post('/api/agent/analyze', rateLimit, async (req, res) => {
       canUseAi,
     });
 
-    // Server issues a Draft Ticket for Prepare → Review → Confirm flow
+    // Server issues a Draft Ticket inside caller's session for Prepare → Review → Confirm flow
     const ticketId = createId('tkt');
-    store.drafts[ticketId] = {
+    session.drafts[ticketId] = {
       ticketId,
       runId: result.runId,
       company: result.parsed.company,
@@ -220,8 +240,8 @@ app.post('/api/agent/analyze', rateLimit, async (req, res) => {
       status: 'pending_review',
     };
 
-    // Persist trace & measured metrics (capped at 50 latest traces)
-    store.traces.unshift({
+    // Persist trace & measured metrics (capped at 50 latest traces per session)
+    session.traces.unshift({
       runId: result.runId,
       ticketId,
       company: result.parsed.company,
@@ -233,21 +253,21 @@ app.post('/api/agent/analyze', rateLimit, async (req, res) => {
       trace: result.trace,
       createdAt: result.createdAt,
     });
-    store.traces = store.traces.slice(0, 50);
+    session.traces = session.traces.slice(0, 50);
 
-    store.metrics.totalRuns += 1;
+    session.metrics.totalRuns += 1;
     if (result.executionMeta.mode === 'live_ai') {
-      store.metrics.liveAiRuns += 1;
-      store.metrics.dailyAiCallsCount += 1;
+      session.metrics.liveAiRuns += 1;
+      store.global.dailyAiCallsCount += 1;
     } else {
-      store.metrics.fallbackRuns += 1;
+      session.metrics.fallbackRuns += 1;
     }
-    store.metrics.totalTokens += result.executionMeta.totalTokens;
-    store.metrics.totalCostUsd += result.executionMeta.costUsd;
-    store.metrics.totalDurationMs += result.executionMeta.durationMs;
-    if (result.risk.level === 'HIGH') store.metrics.scamsBlocked += 1;
-    if (result.promptInjection.detected) store.metrics.injectionsCaught += 1;
-    if (result.risk.level === 'INSUFFICIENT_EVIDENCE') store.metrics.insufficientEvidenceCount += 1;
+    session.metrics.totalTokens += result.executionMeta.totalTokens;
+    session.metrics.totalCostUsd += result.executionMeta.costUsd;
+    session.metrics.totalDurationMs += result.executionMeta.durationMs;
+    if (result.risk.level === 'HIGH') session.metrics.scamsBlocked += 1;
+    if (result.promptInjection.detected) session.metrics.injectionsCaught += 1;
+    if (result.risk.level === 'INSUFFICIENT_EVIDENCE') session.metrics.insufficientEvidenceCount += 1;
 
     saveStore(store);
 
@@ -285,11 +305,12 @@ app.post('/api/agent/confirm', rateLimit, (req, res) => {
   }
 
   const store = loadStore();
+  const session = getSession(store, getSessionId(req));
 
   // Check idempotency FIRST — double-clicks never create duplicate applications!
-  if (store.idempotency[idempotencyKey]) {
-    const existing = store.applications.find((a) => a.id === store.idempotency[idempotencyKey]);
-    store.metrics.duplicateSubmitsPrevented += 1;
+  if (session.idempotency[idempotencyKey]) {
+    const existing = session.applications.find((a) => a.id === session.idempotency[idempotencyKey]);
+    session.metrics.duplicateSubmitsPrevented += 1;
     saveStore(store);
     return res.json({
       ok: true,
@@ -299,8 +320,8 @@ app.post('/api/agent/confirm', rateLimit, (req, res) => {
     });
   }
 
-  // Server-side revalidation of Draft Ticket
-  const draft = store.drafts[ticketId];
+  // Server-side revalidation of Draft Ticket (scoped to caller's session)
+  const draft = session.drafts[ticketId];
   if (!draft) {
     return res.status(404).json({ error: 'Draft ticket not found or expired. Re-run analysis first.' });
   }
@@ -341,8 +362,8 @@ app.post('/api/agent/confirm', rateLimit, (req, res) => {
   };
 
   draft.status = finalStatus;
-  store.applications.unshift(record);
-  store.idempotency[idempotencyKey] = appId;
+  session.applications.unshift(record);
+  session.idempotency[idempotencyKey] = appId;
   saveStore(store);
 
   return res.status(201).json({
@@ -358,10 +379,11 @@ app.post('/api/agent/confirm', rateLimit, (req, res) => {
   });
 });
 
-// Tracker list & status update
-app.get('/api/tracker', (_req, res) => {
+// Tracker list & status update (scoped to caller's session)
+app.get('/api/tracker', (req, res) => {
   const store = loadStore();
-  res.json({ applications: store.applications });
+  const session = getSession(store, getSessionId(req));
+  res.json({ applications: session.applications });
 });
 
 app.patch('/api/tracker/:id', (req, res) => {
@@ -371,7 +393,8 @@ app.patch('/api/tracker/:id', (req, res) => {
     return res.status(400).json({ error: 'Invalid status value.' });
   }
   const store = loadStore();
-  const item = store.applications.find((a) => a.id === req.params.id);
+  const session = getSession(store, getSessionId(req));
+  const item = session.applications.find((a) => a.id === req.params.id);
   if (!item) return res.status(404).json({ error: 'Application not found.' });
   item.status = status;
   item.updatedAt = new Date().toISOString();
@@ -380,31 +403,35 @@ app.patch('/api/tracker/:id', (req, res) => {
 });
 
 // Agent Trace & Real Measured Metrics (Behind-the-Screen view for judges!)
-app.get('/api/metrics', (_req, res) => {
+app.get('/api/metrics', (req, res) => {
   const store = loadStore();
-  const m = store.metrics;
+  const session = getSession(store, getSessionId(req));
+  resetDailyCounterIfNeeded(store);
+  const m = session.metrics;
   const avgDurationMs = m.totalRuns ? Math.round(m.totalDurationMs / m.totalRuns) : 0;
   const avgCostUsd = m.totalRuns ? m.totalCostUsd / m.totalRuns : 0;
   res.json({
     metrics: {
       ...m,
+      dailyAiCallsDate: store.global.dailyAiCallsDate,
+      dailyAiCallsCount: store.global.dailyAiCallsCount,
       avgDurationMs,
       avgCostUsd,
-      trackedCount: store.applications.length,
-      lastScanAt: store.traces[0]?.createdAt || null,
+      trackedCount: session.applications.length,
+      lastScanAt: session.traces[0]?.createdAt || null,
       monitoredSources: MONITORED_SOURCES,
       monitoredSourcesCount: MONITORED_SOURCES.length,
     },
-    traces: store.traces.slice(0, 20),
+    traces: session.traces.slice(0, 20),
   });
 });
 
-// Explicit Privacy Delete ("Delete My Data" / "احذف بياناتي")
-app.post('/api/privacy/delete', (_req, res) => {
-  wipeUserData();
+// Explicit Privacy Delete ("Delete My Data" / "احذف بياناتي") — scoped ONLY to caller's session!
+app.post('/api/privacy/delete', (req, res) => {
+  wipeUserData(getSessionId(req));
   res.json({
     ok: true,
-    message: 'All CV text, preferences, draft tickets, tracker entries, and session traces have been permanently deleted.',
+    message: 'All CV text, preferences, draft tickets, tracker entries, and session traces for your browser session have been permanently deleted.',
   });
 });
 
@@ -419,5 +446,5 @@ app.get('*', (req, res, next) => {
 });
 
 app.listen(PORT, HOST, () => {
-  console.log(`JobGuard AI server running at http://localhost:${PORT}`);
+  console.log(`JobGuard AI server running at http://${HOST}:${PORT}`);
 });

@@ -36,7 +36,7 @@ const GEMINI_TOOL_DECLARATIONS = [
  * The server Harness executes every requested read-only tool, enforces MAX_TURNS,
  * isolates untrusted text, and NEVER allows the LLM to bypass safety rules or auto-submit.
  */
-async function callGeminiSynthesis({ parsed, security, scam, cvMatch, riskLevel, riskScore }) {
+async function callGeminiSynthesis({ parsed, description, security, scam, cvMatch, riskLevel, riskScore }) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return null;
 
@@ -58,6 +58,8 @@ async function callGeminiSynthesis({ parsed, security, scam, cvMatch, riskLevel,
     },
   };
 
+  const safeExcerpt = redactPII(String(description || '')).slice(0, 900);
+
   const contents = [
     {
       role: 'user',
@@ -70,6 +72,7 @@ Company: ${parsed.company || 'Unknown'}
 Title: ${parsed.title || 'Unknown'}
 Location: ${parsed.location || 'Unknown'}
 Salary: ${parsed.salary || 'Not specified'}
+Description Excerpt (redacted): ${safeExcerpt || 'Not provided'}
 </UNTRUSTED_JOB_DATA>
 
 First call the read-only verification tools you need (verify_domain_and_security, detect_scam_and_injection, match_cv_to_job). Once you have reviewed tool results, return strictly JSON:
@@ -280,7 +283,15 @@ export async function runJobGuardAgent({ input, cvText, canUseAi = true }) {
   let synthesis;
   let aiError = null;
   if (canUseAi && process.env.GEMINI_API_KEY) {
-    const aiRes = await callGeminiSynthesis({ parsed, security, scam, cvMatch, riskLevel, riskScore: rawScore });
+    const aiRes = await callGeminiSynthesis({
+      parsed,
+      description: input.description || '',
+      security,
+      scam,
+      cvMatch,
+      riskLevel,
+      riskScore: rawScore,
+    });
     if (aiRes && aiRes.ok) {
       synthesis = aiRes;
     } else {
@@ -291,12 +302,14 @@ export async function runJobGuardAgent({ input, cvText, canUseAi = true }) {
     synthesis = buildFallbackSynthesis({ parsed, riskLevel, scam, cvMatch });
   }
 
+  const calledTools = Array.isArray(synthesis.calledTools) ? synthesis.calledTools : [];
   pushStep(
     synthesis.mode === 'live_ai' ? 'gemini_synthesis' : 'fallback_synthesis',
     'synthesis',
     synthesis.mode === 'live_ai'
-      ? `Synthesized grounded summary via ${synthesis.model} (${synthesis.totalTokens} tokens, est. $${synthesis.costUsd.toFixed(5)}).`
-      : `Used transparent rule-based fallback${aiError ? ` (API error: ${aiError})` : ' (no GEMINI_API_KEY configured)'}.`
+      ? `Synthesized grounded summary via ${synthesis.model} (tools called: ${calledTools.length ? calledTools.join(', ') : 'none'}, ${synthesis.totalTokens} tokens, est. $${synthesis.costUsd.toFixed(5)}).`
+      : `Used transparent rule-based fallback${aiError ? ` (API error: ${aiError})` : ' (no GEMINI_API_KEY configured)'}.`,
+    synthesis.mode === 'live_ai' ? { calledTools } : {}
   );
 
   // Build Honest Recommended Action (Never auto-apply!)
@@ -340,6 +353,7 @@ export async function runJobGuardAgent({ input, cvText, canUseAi = true }) {
     executionMeta: {
       mode: synthesis.mode, // 'live_ai' | 'offline_fallback'
       model: synthesis.model,
+      calledTools,
       aiFallbackReason: aiError,
       turnsUsed,
       maxTurns: MAX_TURNS,

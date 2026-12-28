@@ -495,7 +495,50 @@ export function detectScamAndInjection(rawDescription = '', parsed = {}) {
   };
 }
 
-/** Tool 5 (Read-only): CV-to-Job skill matching — strictly grounded (never invents skills!) */
+const ARABIC_SKILL_ALIASES = [
+  { skill: 'react', terms: ['رياكت', 'react'] },
+  { skill: 'node.js', terms: ['نود', 'نود جي اس', 'node.js', 'node'] },
+  { skill: 'python', terms: ['بايثون', 'python'] },
+  { skill: 'javascript', terms: ['جافاسكربت', 'جافا سكريبت', 'javascript', 'مطور ويب', 'تطوير ويب', 'مبرمج ويب', 'واجهة أمامية'] },
+  { skill: 'typescript', terms: ['تايبسكربت', 'تايب سكريبت', 'typescript'] },
+  { skill: 'java', terms: ['جافا', 'java'] },
+  { skill: 'flutter', terms: ['فلاتر', 'تطوير تطبيقات', 'مطور تطبيقات', 'flutter'] },
+  { skill: 'sql', terms: ['قواعد بيانات', 'قواعد البيانات', 'اس كيو ال', 'ماي اس كيو ال', 'sql', 'mysql', 'postgresql'] },
+  { skill: 'php', terms: ['بي اتش بي', 'بي إتش بي', 'php'] },
+  { skill: 'laravel', terms: ['لارافيل', 'لارافل', 'laravel'] },
+  { skill: 'aws', terms: ['أمازون السحابية', 'حوسبة سحابية', 'aws'] },
+  { skill: 'azure', terms: ['أزور', 'أوزور', 'azure'] },
+  { skill: 'google cloud', terms: ['جوجل كلاود', 'google cloud', 'gcp'] },
+  { skill: 'docker', terms: ['دوكر', 'حاويات', 'docker'] },
+  { skill: 'kubernetes', terms: ['كوبرنيتيس', 'كوبرنيتس', 'kubernetes'] },
+  { skill: 'cybersecurity', terms: ['أمن سيبراني', 'الامن السيبراني', 'أمن المعلومات', 'امن المعلومات', 'cybersecurity'] },
+  { skill: 'data analysis', terms: ['تحليل بيانات', 'تحليل البيانات', 'محلل بيانات', 'محللة بيانات', 'data analysis', 'data analyst'] },
+  { skill: 'machine learning', terms: ['تعلم آلي', 'تعلم الآلة', 'ذكاء اصطناعي', 'الذكاء الاصطناعي', 'machine learning', 'ai'] },
+  { skill: 'technical support', terms: ['دعم فني', 'الدعم الفني', 'مساعدة تقنية', 'technical support'] },
+  { skill: 'ux', terms: ['تجربة المستخدم', 'تصميم واجهات', 'مصمم واجهات', 'ux', 'ui'] },
+  { skill: 'figma', terms: ['فيجما', 'فيغما', 'figma'] },
+  { skill: 'automation', terms: ['أتمتة', 'اتمتة', 'automation', 'n8n'] },
+  { skill: 'html', terms: ['html', 'صفحات ويب'] },
+  { skill: 'css', terms: ['css', 'تنسيق ويب'] },
+  { skill: 'apis', terms: ['واجهة برمجة', 'واجهات برمجية', 'rest api', 'apis', 'api'] },
+  { skill: 'excel', terms: ['اكسل', 'إكسل', 'excel'] },
+  { skill: 'communication', terms: ['تواصل', 'التواصل', 'خدمة عملاء', 'خدمة العملاء', 'communication'] },
+  { skill: 'arabic', terms: ['العربية', 'عربي', 'عربية', 'arabic'] },
+  { skill: 'english', terms: ['الإنجليزية', 'انجليزي', 'إنجليزي', 'english'] },
+];
+
+function expandArabicCvSkills(text = '') {
+  const lower = String(text || '').toLowerCase();
+  const matched = [];
+  for (const entry of ARABIC_SKILL_ALIASES) {
+    if (entry.terms.some((term) => lower.includes(term))) {
+      matched.push(entry.skill);
+    }
+  }
+  return [...new Set(matched)];
+}
+
+/** Tool 5 (Read-only): CV-to-Job skill matching — strictly grounded (never invents skills; handles EN & AR CVs!) */
 export function matchCvToJob(cvText = '', jobText = '', jobTitle = '') {
   const catalog = [
     'javascript', 'typescript', 'react', 'node.js', 'node', 'python', 'java', 'sql',
@@ -538,11 +581,12 @@ export function matchCvToJob(cvText = '', jobText = '', jobTitle = '') {
     };
   }
 
+  const arabicDerivedSkills = new Set(expandArabicCvSkills(cvLower));
   const matchedSkills = [];
   const missingSkills = [];
   for (const s of uniqueJd) {
     const aliases = s === 'node.js' ? ['node.js', 'node'] : s === 'apis' ? ['apis', 'api', 'rest api'] : [s];
-    if (aliases.some((a) => cvLower.includes(a))) matchedSkills.push(s);
+    if (aliases.some((a) => cvLower.includes(a)) || arabicDerivedSkills.has(s)) matchedSkills.push(s);
     else missingSkills.push(s);
   }
 
@@ -556,7 +600,7 @@ export function matchCvToJob(cvText = '', jobText = '', jobTitle = '') {
   };
 }
 
-/** Extract top search keywords from user CV text for automatic job recommendations */
+/** Extract top search keywords from English OR Arabic CV text for automatic job recommendations */
 export function extractCvKeywords(cvText = '', targetRole = '') {
   const prioritySkills = [
     'react', 'node.js', 'python', 'javascript', 'typescript', 'java', 'flutter',
@@ -564,23 +608,89 @@ export function extractCvKeywords(cvText = '', targetRole = '') {
     'data analysis', 'machine learning', 'technical support', 'ux', 'figma', 'automation',
   ];
   const combined = `${targetRole || ''}\n${cvText || ''}`.toLowerCase();
-  const found = prioritySkills.filter((s) => {
+  const englishFound = prioritySkills.filter((s) => {
     const escaped = s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     return new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, 'i').test(combined);
   });
-  return found.slice(0, 3);
+  const arabicFound = expandArabicCvSkills(combined).filter((s) => prioritySkills.includes(s));
+  return [...new Set([...englishFound, ...arabicFound])].slice(0, 3);
 }
 
-/** Recommend & pre-score live jobs automatically matched to the user's CV */
-export async function recommendJobsForCv({ cvText = '', targetRole = '', limit = 6 } = {}) {
+function parseMinSalaryNumber(str = '') {
+  const match = String(str || '').replace(/,/g, '').match(/(\d+(?:\.\d+)?)\s*(k)?/i);
+  if (!match) return null;
+  let num = Number(match[1]);
+  if (match[2]) num *= 1000;
+  return Number.isFinite(num) && num > 0 ? num : null;
+}
+
+function evaluateJobPreferences(job, { location = '', minSalary = '', remoteOnly = false } = {}) {
+  const jobLoc = String(job.location || '').toLowerCase();
+  const jobDesc = `${job.title || ''} ${job.description || ''}`.toLowerCase();
+  const isRemote = Boolean(
+    job.remote ||
+    /remote|worldwide|anywhere|global|عن بُعد|عن بعد/.test(jobLoc) ||
+    /remote|work from home|worldwide/.test(jobDesc)
+  );
+
+  const notes = [];
+  let bonus = 0;
+
+  if (remoteOnly) {
+    if (isRemote) {
+      bonus += 15;
+      notes.push('Remote match');
+    } else {
+      bonus -= 20;
+      notes.push('Not clearly marked remote');
+    }
+  }
+
+  const locClean = String(location || '').trim().toLowerCase();
+  if (locClean && !locClean.includes('global') && !locClean.includes('worldwide')) {
+    const tokens = locClean
+      .split(/[,/|]+/)
+      .map((t) => t.trim())
+      .filter((t) => t && t !== 'remote');
+    if (tokens.some((tok) => jobLoc.includes(tok) || (tok === 'uae' && /dubai|abu dhabi|emirates/.test(jobLoc)))) {
+      bonus += 12;
+      notes.push(`Matches location preference (${location})`);
+    }
+  }
+
+  const desiredMin = parseMinSalaryNumber(minSalary);
+  const listedMin = parseMinSalaryNumber(job.salary);
+  if (desiredMin && listedMin) {
+    if (listedMin >= desiredMin) {
+      bonus += 10;
+      notes.push('Meets minimum salary target');
+    } else {
+      bonus -= 10;
+      notes.push('Listed salary appears below target');
+    }
+  }
+
+  return { isRemote, preferenceScoreDelta: bonus, preferenceNotes: notes };
+}
+
+/** Recommend & pre-score live jobs automatically matched to the user's CV and saved preferences */
+export async function recommendJobsForCv({
+  cvText = '',
+  targetRole = '',
+  location = '',
+  minSalary = '',
+  remoteOnly = false,
+  limit = 6,
+} = {}) {
   const keywords = extractCvKeywords(cvText, targetRole);
   const query = keywords[0] || targetRole || 'software';
-  const searchRes = await searchJobs({ query, limit: Math.max(limit * 2, 10) });
+  const searchRes = await searchJobs({ query, limit: Math.max(limit * 2, 12) });
 
   const scored = (searchRes.jobs || []).map((job) => {
     const parsed = parseJobListing(job);
     const scam = detectScamAndInjection(job.description || '', parsed);
     const cvMatch = matchCvToJob(cvText, job.description || '', job.title);
+    const pref = evaluateJobPreferences(job, { location, minSalary, remoteOnly });
     const preRisk = scam.promptInjectionDetected || scam.scamScore >= 50
       ? 'HIGH'
       : scam.scamScore >= 20
@@ -599,11 +709,15 @@ export async function recommendJobsForCv({ cvText = '', targetRole = '', limit =
       : scam.scamSignals.length > 0
         ? `رُصدت ${scam.scamSignals.length} إشارة خطر نصية في الفحص المبدئي. شغّلي الفحص الكامل.`
         : 'لم تظهر كلمات احتيال واضحة نصياً — لا يزال فحص DNS/RDAP الكامل مطلوباً قبل التوثيق.';
+    const baseMatch = cvMatch.matchScore ?? 0;
     return {
       ...job,
-      matchScore: cvMatch.matchScore ?? 0,
+      matchScore: baseMatch,
+      rankScore: Math.max(0, Math.min(130, baseMatch + pref.preferenceScoreDelta)),
       matchedSkills: cvMatch.matchedSkills || [],
       missingSkills: cvMatch.missingSkills || [],
+      isRemote: pref.isRemote,
+      preferenceNotes: pref.preferenceNotes,
       preRisk,
       verificationStatus,
       preSummaryEn,
@@ -613,12 +727,12 @@ export async function recommendJobsForCv({ cvText = '', targetRole = '', limit =
     };
   });
 
-  // Rank safe, high-CV-match jobs first
+  // Rank safe, preference-aligned, high-CV-match jobs first
   const riskOrder = { LOW: 0, MEDIUM: 1, HIGH: 2 };
   scored.sort((a, b) => {
     const rDiff = (riskOrder[a.preRisk] ?? 1) - (riskOrder[b.preRisk] ?? 1);
     if (rDiff !== 0) return rDiff;
-    return (b.matchScore || 0) - (a.matchScore || 0);
+    return (b.rankScore || 0) - (a.rankScore || 0);
   });
 
   return {
@@ -626,8 +740,15 @@ export async function recommendJobsForCv({ cvText = '', targetRole = '', limit =
     status: searchRes.status,
     queryUsed: query,
     extractedKeywords: keywords,
+    appliedPreferences: {
+      targetRole: targetRole || '',
+      location: location || '',
+      minSalary: minSalary || '',
+      remoteOnly: Boolean(remoteOnly),
+    },
     jobs: scored.slice(0, limit),
     error: searchRes.error || null,
   };
 }
+
 

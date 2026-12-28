@@ -20,6 +20,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { TEXT } from './i18n.js';
+import { apiFetch } from './lib/session.js';
 import AnalysisView from './components/AnalysisView.jsx';
 import {
   TelemetryOverviewChart,
@@ -248,7 +249,7 @@ export default function App() {
   async function fetchRecommendations() {
     setLoadingRecs(true);
     try {
-      const res = await fetch('/api/jobs/recommended?limit=6');
+      const res = await apiFetch('/api/jobs/recommended?limit=6');
       if (res.ok) {
         const d = await safeJson(res);
         setRecs(d.jobs || []);
@@ -269,9 +270,9 @@ export default function App() {
   async function loadInitial() {
     try {
       const [hRes, dRes, pRes] = await Promise.all([
-        fetch('/api/health'),
-        fetch('/api/demo-scenarios'),
-        fetch('/api/profile'),
+        apiFetch('/api/health'),
+        apiFetch('/api/demo-scenarios'),
+        apiFetch('/api/profile'),
       ]);
       if (hRes.ok) setHealth(await safeJson(hRes));
       if (dRes.ok) {
@@ -294,7 +295,7 @@ export default function App() {
   }
 
   async function refreshTracker() {
-    const res = await fetch('/api/tracker');
+    const res = await apiFetch('/api/tracker');
     if (res.ok) {
       const d = await safeJson(res);
       setApplications(d.applications || []);
@@ -302,7 +303,7 @@ export default function App() {
   }
 
   async function refreshMetrics() {
-    const res = await fetch('/api/metrics');
+    const res = await apiFetch('/api/metrics');
     if (res.ok) setMetricsData(await safeJson(res));
   }
 
@@ -312,7 +313,7 @@ export default function App() {
   }
 
   async function handleSaveProfile(customCv = null) {
-    const res = await fetch('/api/profile', {
+    const res = await apiFetch('/api/profile', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ cvText: customCv ?? cvText, preferences }),
@@ -333,7 +334,7 @@ export default function App() {
     try {
       const fd = new FormData();
       fd.append('cv', file);
-      const res = await fetch('/api/profile/upload-cv', { method: 'POST', body: fd });
+      const res = await apiFetch('/api/profile/upload-cv', { method: 'POST', body: fd });
       const data = await safeJson(res);
       if (!res.ok) showToast(data.error || 'Could not read CV file.');
       else {
@@ -355,7 +356,7 @@ export default function App() {
     setSearching(true);
     setJobsError('');
     try {
-      const res = await fetch(`/api/jobs?q=${encodeURIComponent(q)}&limit=6`);
+      const res = await apiFetch(`/api/jobs?q=${encodeURIComponent(q)}&limit=6`);
       const data = await safeJson(res);
       setJobs(data.jobs || []);
       setJobsSource(data.source || '');
@@ -372,7 +373,7 @@ export default function App() {
     setAnalyzeError('');
     setReport(null);
     try {
-      const res = await fetch('/api/agent/analyze', {
+      const res = await apiFetch('/api/agent/analyze', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...payload, cvText }),
@@ -392,7 +393,7 @@ export default function App() {
   }
 
   async function handleUpdateStatus(id, status) {
-    const res = await fetch(`/api/tracker/${id}`, {
+    const res = await apiFetch(`/api/tracker/${id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ status }),
@@ -402,7 +403,7 @@ export default function App() {
 
   async function handleDeleteAll() {
     if (!window.confirm(t.deleteConfirm)) return;
-    const res = await fetch('/api/privacy/delete', { method: 'POST' });
+    const res = await apiFetch('/api/privacy/delete', { method: 'POST' });
     if (res.ok) {
       setCvText('');
       setReport(null);

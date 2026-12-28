@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: jobguard-ai
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: MAX_AGENT_TURNS
+        value: "5"
+      - key: MAX_DAILY_AI_CALLS
+        value: "200"
+      - key: RATE_LIMIT_PER_MIN
+        value: "30"
+      - key: ENABLE_LIVE_NETWORK_CHECKS
+        value: "true"
