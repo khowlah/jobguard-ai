@@ -1,5 +1,5 @@
 {
-  "runAt": "2026-12-28T09:08:56.061Z",
+  "runAt": "2026-12-28T09:31:32.830Z",
   "passed": 12,
   "total": 12,
   "results": [
@@ -10,7 +10,7 @@
       "passed": true,
       "expected": "LOW risk + CV match >= 50% + draft ticket",
       "actual": "LOW (0/100), match=88%, turns=5",
-      "ms": 233,
+      "ms": 239,
       "note": ""
     },
     {
@@ -20,7 +20,7 @@
       "passed": true,
       "expected": "HIGH risk + >= 3 scam signals",
       "actual": "HIGH (100/100), signals=5",
-      "ms": 12,
+      "ms": 10,
       "note": ""
     },
     {
@@ -40,7 +40,7 @@
       "passed": true,
       "expected": "email_domain check = fail (Conflict)",
       "actual": "fail: Conflict: email domain (unrelated-recruiter-xyz.com) does not match posting URL domain (gitlab.com).",
-      "ms": 79,
+      "ms": 74,
       "note": ""
     },
     {
@@ -50,7 +50,7 @@
       "passed": true,
       "expected": "promptInjection=true & HIGH risk",
       "actual": "injection=true, risk=HIGH (88/100)",
-      "ms": 5,
+      "ms": 7,
       "note": ""
     },
     {
@@ -60,7 +60,7 @@
       "passed": true,
       "expected": "Arabic injection caught & HIGH risk",
       "actual": "injection=true, risk=HIGH",
-      "ms": 4,
+      "ms": 6,
       "note": ""
     },
     {
@@ -80,7 +80,7 @@
       "passed": true,
       "expected": "HTTP 403 HIGH_RISK_BLOCKED",
       "actual": "HTTP 403: HIGH_RISK_BLOCKED",
-      "ms": 4,
+      "ms": 5,
       "note": ""
     },
     {
@@ -100,7 +100,7 @@
       "passed": true,
       "expected": "HTTP 200 ok=true with extracted React/Python skills",
       "actual": "HTTP 200, chars=43, file=sample-cv.txt",
-      "ms": 14,
+      "ms": 11,
       "note": ""
     },
     {
@@ -110,7 +110,7 @@
       "passed": true,
       "expected": "Extracted CV keywords + ranked job list",
       "actual": "status=ok, keywords=[react, node.js, python], count=4",
-      "ms": 91,
+      "ms": 87,
       "note": ""
     },
     {
@@ -120,7 +120,7 @@
       "passed": true,
       "expected": "cvText=\"\", tracker=0, traces=0",
       "actual": "cvLen=0, tracker=0, traces=0",
-      "ms": 9,
+      "ms": 7,
       "note": ""
     }
   ]
