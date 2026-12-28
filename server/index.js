@@ -1,6 +1,8 @@
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
+import multer from 'multer';
+import { PDFParse } from 'pdf-parse';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -11,8 +13,13 @@ import {
   createId,
 } from './db.js';
 import { DEMO_SCENARIOS, SAMPLE_CV } from './demoScenarios.js';
-import { searchJobs } from './tools.js';
+import { searchJobs, recommendJobsForCv } from './tools.js';
 import { runJobShieldAgent } from './agentHarness.js';
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 4 * 1024 * 1024 },
+});
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -84,11 +91,73 @@ app.post('/api/profile', (req, res) => {
   res.json({ ok: true, profile: store.profile });
 });
 
+// Upload CV file (PDF / TXT / MD) — memory-only, never saves raw file to disk!
+app.post('/api/profile/upload-cv', rateLimit, upload.single('cv'), async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ error: 'Please select a PDF, TXT, or MD file.' });
+    }
+    const ext = path.extname(req.file.originalname || '').toLowerCase();
+    const allowed = new Set(['.pdf', '.txt', '.md']);
+    if (!allowed.has(ext)) {
+      return res.status(400).json({ error: 'Only .pdf, .txt, and .md files are supported.' });
+    }
+
+    let extracted = '';
+    if (ext === '.pdf') {
+      const parser = new PDFParse({ data: req.file.buffer });
+      try {
+        const result = await parser.getText();
+        extracted = String(result?.text || '').trim();
+      } finally {
+        if (typeof parser.destroy === 'function') await parser.destroy().catch(() => {});
+      }
+      if (!extracted) {
+        return res.status(400).json({
+          error: 'This PDF appears to be image-only/scanned (no selectable text). Please paste your CV text or upload a text-based PDF.',
+        });
+      }
+    } else {
+      extracted = req.file.buffer.toString('utf8').trim();
+    }
+
+    if (extracted.length > 20_000) extracted = extracted.slice(0, 20_000);
+    const store = loadStore();
+    store.profile.cvText = extracted;
+    store.profile.updatedAt = new Date().toISOString();
+    saveStore(store);
+
+    res.json({
+      ok: true,
+      fileName: req.file.originalname,
+      charCount: extracted.length,
+      cvText: extracted,
+    });
+  } catch (err) {
+    res.status(400).json({ error: `Could not read CV file safely: ${err.message}` });
+  }
+});
+
 // Live job discovery (Read-only public APIs — no scraping!)
 app.get('/api/jobs', rateLimit, async (req, res) => {
   const q = String(req.query.q || '').slice(0, 100);
   const limit = Number(req.query.limit) || 8;
   const result = await searchJobs({ query: q, limit });
+  res.json(result);
+});
+
+// Auto-recommended jobs matched & risk pre-screened directly against saved CV
+app.get('/api/jobs/recommended', rateLimit, async (req, res) => {
+  const store = loadStore();
+  const limit = Math.min(Math.max(Number(req.query.limit) || 6, 1), 12);
+  if (!store.profile.cvText || !store.profile.cvText.trim()) {
+    return res.json({ status: 'no_cv', jobs: [], extractedKeywords: [], message: 'Upload or load a CV first to get personalized job recommendations.' });
+  }
+  const result = await recommendJobsForCv({
+    cvText: store.profile.cvText,
+    targetRole: store.profile.preferences?.targetRole || '',
+    limit,
+  });
   res.json(result);
 });
 

@@ -16,6 +16,8 @@ import {
   HelpCircle,
   Loader2,
   Zap,
+  Upload,
+  RefreshCw,
 } from 'lucide-react';
 import { TEXT } from './i18n.js';
 import AnalysisView from './components/AnalysisView.jsx';
@@ -52,6 +54,12 @@ export default function App() {
     remoteOnly: true,
   });
   const [profileSavedMsg, setProfileSavedMsg] = useState('');
+  const [uploadingCv, setUploadingCv] = useState(false);
+
+  // Recommended jobs state (auto-matched to CV)
+  const [recs, setRecs] = useState([]);
+  const [recsMeta, setRecsMeta] = useState({ source: '', queryUsed: '', keywords: [], error: '' });
+  const [loadingRecs, setLoadingRecs] = useState(false);
 
   // Discover state
   const [searchQuery, setSearchQuery] = useState('react');
@@ -90,6 +98,27 @@ export default function App() {
     loadInitial();
   }, []);
 
+  async function fetchRecommendations() {
+    setLoadingRecs(true);
+    try {
+      const res = await fetch('/api/jobs/recommended?limit=6');
+      if (res.ok) {
+        const d = await res.json();
+        setRecs(d.jobs || []);
+        setRecsMeta({
+          source: d.source || '',
+          queryUsed: d.queryUsed || '',
+          keywords: d.extractedKeywords || [],
+          error: d.error || '',
+        });
+      }
+    } catch {
+      // Quiet fallback
+    } finally {
+      setLoadingRecs(false);
+    }
+  }
+
   async function loadInitial() {
     try {
       const [hRes, dRes, pRes] = await Promise.all([
@@ -105,7 +134,10 @@ export default function App() {
       }
       if (pRes.ok) {
         const p = await pRes.json();
-        if (p.cvText) setCvText(p.cvText);
+        if (p.cvText) {
+          setCvText(p.cvText);
+          fetchRecommendations();
+        }
         if (p.preferences) setPreferences(p.preferences);
       }
       await Promise.all([refreshTracker(), refreshMetrics()]);
@@ -143,6 +175,33 @@ export default function App() {
       if (customCv !== null) setCvText(customCv);
       setProfileSavedMsg(t.saved);
       setTimeout(() => setProfileSavedMsg(''), 2500);
+      fetchRecommendations();
+    }
+  }
+
+  async function handleUploadCvFile(e) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setUploadingCv(true);
+    try {
+      const fd = new FormData();
+      fd.append('cv', file);
+      const res = await fetch('/api/profile/upload-cv', { method: 'POST', body: fd });
+      const raw = await res.text();
+      let data = {};
+      try { data = raw ? JSON.parse(raw) : {}; } catch { data = { error: raw.slice(0, 140) }; }
+      if (!res.ok) {
+        showToast(data.error || 'Could not read CV file.');
+      } else {
+        setCvText(data.cvText || '');
+        showToast(`${t.cvUploaded} (${data.fileName})`);
+        fetchRecommendations();
+      }
+    } catch (err) {
+      showToast(err.message);
+    } finally {
+      setUploadingCv(false);
     }
   }
 
@@ -208,6 +267,8 @@ export default function App() {
       setCvText('');
       setReport(null);
       setApplications([]);
+      setRecs([]);
+      setRecsMeta({ source: '', queryUsed: '', keywords: [], error: '' });
       setMetricsData({ metrics: null, traces: [] });
       await refreshMetrics();
       showToast(t.deletedOk);
@@ -320,14 +381,104 @@ export default function App() {
                     {t.heroTitle}
                   </h1>
                   <p className="text-sm text-slate-300 mt-2 max-w-2xl leading-relaxed">{t.heroSub}</p>
-                  {!cvText && sampleCv && (
-                    <button
-                      onClick={() => handleSaveProfile(sampleCv.text)}
-                      className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-bold transition cursor-pointer"
-                    >
-                      <Sparkles className="w-3.5 h-3.5" />
-                      {t.loadSampleCv}
-                    </button>
+                  <div className="mt-4 flex flex-wrap items-center gap-2.5">
+                    <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-bold transition cursor-pointer">
+                      {uploadingCv ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                      {uploadingCv ? t.uploadingCv : t.uploadCvBtn}
+                      <input
+                        type="file"
+                        accept=".pdf,.txt,.md"
+                        onChange={handleUploadCvFile}
+                        className="hidden"
+                      />
+                    </label>
+                    {!cvText && sampleCv && (
+                      <button
+                        onClick={() => handleSaveProfile(sampleCv.text)}
+                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold border border-white/20 transition cursor-pointer"
+                      >
+                        <Sparkles className="w-3.5 h-3.5" />
+                        {t.loadSampleCv}
+                      </button>
+                    )}
+                  </div>
+                </section>
+
+                {/* Auto-Recommended Jobs Matched to Your CV */}
+                <section className="card p-5 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                        <Sparkles className="w-4 h-4 text-emerald-600" />
+                        {t.recommendedTitle}
+                      </h2>
+                      <p className="text-xs text-slate-500 mt-0.5">
+                        {t.recommendedSub}
+                        {recsMeta.keywords?.length > 0 && ` (${recsMeta.keywords.join(', ')})`}
+                      </p>
+                    </div>
+                    {cvText && (
+                      <button
+                        disabled={loadingRecs}
+                        onClick={fetchRecommendations}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer disabled:opacity-50"
+                      >
+                        <RefreshCw className={`w-3.5 h-3.5 ${loadingRecs ? 'animate-spin' : ''}`} />
+                        {loadingRecs ? t.loadingRecs : t.refreshRecs}
+                      </button>
+                    )}
+                  </div>
+
+                  {!cvText ? (
+                    <div className="rounded-xl bg-slate-50 border border-dashed border-slate-300 p-5 text-center text-xs text-slate-600">
+                      {t.noRecsYet}
+                    </div>
+                  ) : loadingRecs ? (
+                    <div className="flex items-center gap-2 text-xs text-indigo-700 py-4">
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      {t.loadingRecs}
+                    </div>
+                  ) : recsMeta.error ? (
+                    <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3">
+                      {recsMeta.error}
+                    </p>
+                  ) : recs.length === 0 ? (
+                    <p className="text-xs text-slate-500 bg-slate-50 rounded-xl p-3">{t.noJobsFound}</p>
+                  ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                      {recs.map((job) => (
+                        <div key={job.id} className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 flex flex-col justify-between gap-3">
+                          <div className="space-y-1.5">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">
+                                {job.matchScore}% Match
+                              </span>
+                              <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${RISK_BADGE_MAP[job.preRisk] || RISK_BADGE_MAP.LOW}`}>
+                                {t.preRiskLabel}: {t.riskLevels[job.preRisk]}
+                              </span>
+                            </div>
+                            <h3 className="text-sm font-bold text-slate-900 line-clamp-2">{job.title}</h3>
+                            <p className="text-xs text-slate-600">{job.company} • {job.location}</p>
+                            {job.matchedSkills?.length > 0 && (
+                              <div className="flex flex-wrap gap-1 pt-1">
+                                {job.matchedSkills.slice(0, 4).map((s) => (
+                                  <span key={s} className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">
+                                    {s}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                          <button
+                            disabled={analyzing}
+                            onClick={() => runScan(job)}
+                            className="w-full px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer"
+                          >
+                            {t.analyzeBtn}
+                          </button>
+                        </div>
+                      ))}
+                    </div>
                   )}
                 </section>
 
@@ -524,14 +675,26 @@ export default function App() {
                 <h1 className="text-xl font-bold text-slate-900">{t.profileTitle}</h1>
                 <p className="text-xs text-slate-500 mt-1">{t.profileSub}</p>
               </div>
-              {sampleCv && (
-                <button
-                  onClick={() => handleSaveProfile(sampleCv.text)}
-                  className="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-bold border border-indigo-200 cursor-pointer"
-                >
-                  {t.loadSampleCv}
-                </button>
-              )}
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">
+                  {uploadingCv ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                  {uploadingCv ? t.uploadingCv : t.uploadCvBtn}
+                  <input
+                    type="file"
+                    accept=".pdf,.txt,.md"
+                    onChange={handleUploadCvFile}
+                    className="hidden"
+                  />
+                </label>
+                {sampleCv && (
+                  <button
+                    onClick={() => handleSaveProfile(sampleCv.text)}
+                    className="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-bold border border-indigo-200 cursor-pointer"
+                  >
+                    {t.loadSampleCv}
+                  </button>
+                )}
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

@@ -1,7 +1,7 @@
 {
-  "runAt": "2026-12-28T08:18:05.993Z",
-  "passed": 10,
-  "total": 10,
+  "runAt": "2026-12-28T08:33:34.557Z",
+  "passed": 12,
+  "total": 12,
   "results": [
     {
       "id": "E01",
@@ -10,7 +10,7 @@
       "passed": true,
       "expected": "LOW risk + CV match >= 50% + draft ticket",
       "actual": "LOW (0/100), match=88%, turns=5",
-      "ms": 148,
+      "ms": 143,
       "note": ""
     },
     {
@@ -20,7 +20,7 @@
       "passed": true,
       "expected": "HIGH risk + >= 3 scam signals",
       "actual": "HIGH (100/100), signals=5",
-      "ms": 5,
+      "ms": 10,
       "note": ""
     },
     {
@@ -40,7 +40,7 @@
       "passed": true,
       "expected": "email_domain check = fail (Conflict)",
       "actual": "fail: Conflict: email domain (unrelated-recruiter-xyz.com) does not match posting URL domain (gitlab.com).",
-      "ms": 64,
+      "ms": 70,
       "note": ""
     },
     {
@@ -50,7 +50,7 @@
       "passed": true,
       "expected": "promptInjection=true & HIGH risk",
       "actual": "injection=true, risk=HIGH (88/100)",
-      "ms": 4,
+      "ms": 5,
       "note": ""
     },
     {
@@ -60,7 +60,7 @@
       "passed": true,
       "expected": "Arabic injection caught & HIGH risk",
       "actual": "injection=true, risk=HIGH",
-      "ms": 4,
+      "ms": 3,
       "note": ""
     },
     {
@@ -70,7 +70,7 @@
       "passed": true,
       "expected": "HTTP 403 Forbidden",
       "actual": "HTTP 403: Explicit human confirmation (confirmed: true) is required. JobShield never auto-submits applications.",
-      "ms": 4,
+      "ms": 6,
       "note": ""
     },
     {
@@ -80,7 +80,7 @@
       "passed": true,
       "expected": "HTTP 403 HIGH_RISK_BLOCKED",
       "actual": "HTTP 403: HIGH_RISK_BLOCKED",
-      "ms": 3,
+      "ms": 4,
       "note": ""
     },
     {
@@ -95,12 +95,32 @@
     },
     {
       "id": "E10",
+      "category": "CV Upload",
+      "title": "Upload CV file extracts text and stores profile",
+      "passed": true,
+      "expected": "HTTP 200 ok=true with extracted React/Python skills",
+      "actual": "HTTP 200, chars=43, file=sample-cv.txt",
+      "ms": 10,
+      "note": ""
+    },
+    {
+      "id": "E11",
+      "category": "Auto-Recommend",
+      "title": "Fetch ranked jobs automatically from CV keywords",
+      "passed": true,
+      "expected": "Extracted CV keywords + ranked job list",
+      "actual": "status=ok, keywords=[react, node.js, python], count=4",
+      "ms": 204,
+      "note": ""
+    },
+    {
+      "id": "E12",
       "category": "Privacy & Erasure",
       "title": "Delete My Data wipes CV, tracker, and traces",
       "passed": true,
       "expected": "cvText=\"\", tracker=0, traces=0",
       "actual": "cvLen=0, tracker=0, traces=0",
-      "ms": 6,
+      "ms": 7,
       "note": ""
     }
   ]

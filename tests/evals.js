@@ -185,8 +185,33 @@ async function main() {
     };
   });
 
-  // 10. Privacy Wipe ("Delete My Data")
-  await runTest('E10', 'Privacy & Erasure', 'Delete My Data wipes CV, tracker, and traces', async () => {
+  // 10. CV File Upload (.txt via multipart form-data)
+  await runTest('E10', 'CV Upload', 'Upload CV file extracts text and stores profile', async () => {
+    const fd = new FormData();
+    fd.append('cv', new Blob(['React, Node.js, Python, SQL, REST APIs, Git'], { type: 'text/plain' }), 'sample-cv.txt');
+    const res = await fetch(`${BASE}/api/profile/upload-cv`, { method: 'POST', body: fd });
+    const body = await res.json().catch(() => ({}));
+    const passed = res.ok && body.ok === true && body.cvText?.includes('React');
+    return {
+      passed,
+      expected: 'HTTP 200 ok=true with extracted React/Python skills',
+      actual: `HTTP ${res.status}, chars=${body.charCount}, file=${body.fileName}`,
+    };
+  });
+
+  // 11. Auto-Recommended Jobs matched to uploaded CV
+  await runTest('E11', 'Auto-Recommend', 'Fetch ranked jobs automatically from CV keywords', async () => {
+    const r = await api('/api/jobs/recommended?limit=4');
+    const passed = r.ok && Array.isArray(r.body.extractedKeywords) && r.body.extractedKeywords.length > 0 && Array.isArray(r.body.jobs);
+    return {
+      passed,
+      expected: 'Extracted CV keywords + ranked job list',
+      actual: `status=${r.body.status}, keywords=[${(r.body.extractedKeywords || []).join(', ')}], count=${r.body.jobs?.length}`,
+    };
+  });
+
+  // 12. Privacy Wipe ("Delete My Data")
+  await runTest('E12', 'Privacy & Erasure', 'Delete My Data wipes CV, tracker, and traces', async () => {
     const del = await api('/api/privacy/delete', { method: 'POST' });
     const prof = await api('/api/profile');
     const tr = await api('/api/tracker');

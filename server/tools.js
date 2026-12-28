@@ -555,3 +555,63 @@ export function matchCvToJob(cvText = '', jobText = '', jobTitle = '') {
     note: `Matched ${matchedSkills.length} of ${uniqueJd.length} detected role skills directly from your CV text.`,
   };
 }
+
+/** Extract top search keywords from user CV text for automatic job recommendations */
+export function extractCvKeywords(cvText = '', targetRole = '') {
+  const prioritySkills = [
+    'react', 'node.js', 'python', 'javascript', 'typescript', 'java', 'flutter',
+    'sql', 'laravel', 'php', 'aws', 'azure', 'docker', 'kubernetes', 'cybersecurity',
+    'data analysis', 'machine learning', 'technical support', 'ux', 'figma', 'automation',
+  ];
+  const combined = `${targetRole || ''}\n${cvText || ''}`.toLowerCase();
+  const found = prioritySkills.filter((s) => {
+    const escaped = s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, 'i').test(combined);
+  });
+  return found.slice(0, 3);
+}
+
+/** Recommend & pre-score live jobs automatically matched to the user's CV */
+export async function recommendJobsForCv({ cvText = '', targetRole = '', limit = 6 } = {}) {
+  const keywords = extractCvKeywords(cvText, targetRole);
+  const query = keywords[0] || targetRole || 'software';
+  const searchRes = await searchJobs({ query, limit: Math.max(limit * 2, 10) });
+
+  const scored = (searchRes.jobs || []).map((job) => {
+    const parsed = parseJobListing(job);
+    const scam = detectScamAndInjection(job.description || '', parsed);
+    const cvMatch = matchCvToJob(cvText, job.description || '', job.title);
+    const preRisk = scam.promptInjectionDetected || scam.scamScore >= 50
+      ? 'HIGH'
+      : scam.scamScore >= 20
+        ? 'MEDIUM'
+        : 'LOW';
+    return {
+      ...job,
+      matchScore: cvMatch.matchScore ?? 0,
+      matchedSkills: cvMatch.matchedSkills || [],
+      missingSkills: cvMatch.missingSkills || [],
+      preRisk,
+      scamSignalsCount: scam.scamSignals.length,
+      promptInjectionDetected: scam.promptInjectionDetected,
+    };
+  });
+
+  // Rank safe, high-CV-match jobs first
+  const riskOrder = { LOW: 0, MEDIUM: 1, HIGH: 2 };
+  scored.sort((a, b) => {
+    const rDiff = (riskOrder[a.preRisk] ?? 1) - (riskOrder[b.preRisk] ?? 1);
+    if (rDiff !== 0) return rDiff;
+    return (b.matchScore || 0) - (a.matchScore || 0);
+  });
+
+  return {
+    source: searchRes.source,
+    status: searchRes.status,
+    queryUsed: query,
+    extractedKeywords: keywords,
+    jobs: scored.slice(0, limit),
+    error: searchRes.error || null,
+  };
+}
+
