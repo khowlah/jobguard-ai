@@ -16,6 +16,10 @@ import {
   ShieldCheck,
   Eye,
   Sparkles,
+  Clock,
+  ShieldAlert,
+  HelpCircle,
+  ExternalLink,
 } from 'lucide-react';
 import { TEXT } from './i18n.js';
 import AnalysisView from './components/AnalysisView.jsx';
@@ -24,6 +28,12 @@ import {
   TelemetryOverviewChart,
   ScanningStepper,
 } from './components/IntelVisuals.jsx';
+import {
+  AgentActivityBar,
+  AnimatedCounter,
+  ScanningSchematic,
+  FeedSkeleton,
+} from './components/LivingInterface.jsx';
 
 const RISK_PILL = {
   LOW: 'sk-pill-low',
@@ -99,15 +109,124 @@ function Wordmark({ size = 'text-[27px]', dark = false }) {
   );
 }
 
+function handleCursorGlow(e) {
+  const rect = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+  e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
+}
+
+function formatShortTimestamp(iso, lang) {
+  if (!iso) return '';
+  try {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return String(iso).slice(0, 10);
+    // If date-only string, keep crisp date
+    if (/^\d{4}-\d{2}-\d{2}$/.test(String(iso))) return iso;
+    return d.toLocaleString(lang === 'ar' ? 'ar-YE' : 'en-GB', {
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  } catch {
+    return String(iso).slice(0, 10);
+  }
+}
+
+/**
+ * Strictly truthful verification status resolver.
+ * NEVER labels a job as 'verified' without a completed full passive scan trace at LOW risk!
+ */
+function resolveFeedVerification(job, traces, lang) {
+  const matchTrace = (traces || []).find(
+    (tr) =>
+      tr.company?.toLowerCase() === (job.company || '').toLowerCase() &&
+      tr.title?.toLowerCase() === (job.title || '').toLowerCase()
+  );
+
+  if (matchTrace) {
+    if (matchTrace.riskLevel === 'LOW') {
+      return {
+        key: 'verified',
+        cardCls: 'feed-card-verified',
+        pillCls: 'sk-pill-low',
+        pearl: 'sk-pearl sk-pearl-matcha',
+        Icon: ShieldCheck,
+        label: lang === 'ar' ? 'موثّقة (فحص سلمي مكتمل)' : 'Verified (Passive Scan)',
+        riskLabel: lang === 'ar' ? `مخاطر منخفضة · ${matchTrace.riskScore}/100` : `Low Risk · ${matchTrace.riskScore}/100`,
+        finding: lang === 'ar'
+          ? 'اكتمل فحص النطاق وDNS وRDAP وكشف الاحتيال دون مؤشرات خطر.'
+          : 'Full domain, DNS, RDAP, and scam scan completed with no risk signals.',
+      };
+    }
+    if (matchTrace.riskLevel === 'INSUFFICIENT_EVIDENCE') {
+      return {
+        key: 'failed',
+        cardCls: 'feed-card-failed',
+        pillCls: 'sk-pill-medium',
+        pearl: 'sk-pearl sk-pearl-gold',
+        Icon: HelpCircle,
+        label: lang === 'ar' ? 'تعذّر التوثيق (أدلة ناقصة)' : 'Unverified · Insufficient',
+        riskLabel: lang === 'ar' ? `أدلة ناقصة · ${matchTrace.riskScore}/100` : `Insufficient · ${matchTrace.riskScore}/100`,
+        finding: lang === 'ar'
+          ? 'بيانات الرابط أو البريد غير كافية لإصدار توثيق موثوق.'
+          : 'Missing URL or contact email prevents reliable verification.',
+      };
+    }
+    return {
+      key: 'suspicious',
+      cardCls: 'feed-card-suspicious',
+      pillCls: 'sk-pill-high',
+      pearl: 'sk-pearl sk-pearl-wine',
+      Icon: ShieldAlert,
+      label: lang === 'ar' ? 'مشتبه بها' : 'Suspicious',
+      riskLabel: lang === 'ar' ? `${matchTrace.riskLevel === 'HIGH' ? 'مخاطر عالية' : 'حذر'} · ${matchTrace.riskScore}/100` : `${matchTrace.riskLevel} · ${matchTrace.riskScore}/100`,
+      finding: matchTrace.promptInjectionDetected
+        ? (lang === 'ar' ? 'تم رصد وعزل محاولة حقن أوامر خفية في الإعلان.' : 'Hidden prompt injection attempt detected and quarantined.')
+        : (lang === 'ar' ? 'رصد الفحص الكامل مؤشرات خطر تستدعي الحذر قبل التقديم.' : 'Full inspection flagged risk indicators requiring caution.'),
+    };
+  }
+
+  // No full passive DNS/RDAP scan yet — use honest pre-screen findings only!
+  if (job.promptInjectionDetected || job.verificationStatus === 'suspicious' || job.preRisk === 'HIGH' || job.preRisk === 'MEDIUM') {
+    return {
+      key: 'suspicious',
+      cardCls: 'feed-card-suspicious',
+      pillCls: 'sk-pill-high',
+      pearl: 'sk-pearl sk-pearl-wine',
+      Icon: ShieldAlert,
+      label: lang === 'ar' ? 'إشارة خطر مبدئية' : 'Pre-Screen Flagged',
+      riskLabel: job.preRisk === 'HIGH' ? (lang === 'ar' ? 'خطر مرتفع مبدئياً' : 'Pre-screen High') : (lang === 'ar' ? 'حذر مبدئي' : 'Pre-screen Caution'),
+      finding: (lang === 'ar' ? job.preSummaryAr : job.preSummaryEn) ||
+        (lang === 'ar' ? 'رصد الفحص المبدئي إشارات تستدعي الفحص الكامل.' : 'Pre-screen detected indicators — run full scan.'),
+    };
+  }
+
+  return {
+    key: 'unverified',
+    cardCls: 'feed-card-unverified',
+    pillCls: 'sk-pill-unknown',
+    pearl: 'sk-pearl sk-pearl-gold',
+    Icon: Clock,
+    label: lang === 'ar' ? 'غير موثّقة بعد' : 'Unverified (Pending Scan)',
+    riskLabel: lang === 'ar' ? 'بانتظار فحص DNS/RDAP' : 'Awaiting DNS/RDAP',
+    finding: (lang === 'ar' ? job.preSummaryAr : job.preSummaryEn) ||
+      (lang === 'ar' ? 'لم تُفحص بعد عبر DNS/RDAP — اضغطي فحص وتقييم للتحقق الكامل.' : 'Not yet verified via DNS/RDAP — click Examine for full inspection.'),
+  };
+}
+
 function EditorialHeading({ index, title, right }) {
   return (
-    <div className="flex items-center justify-between gap-3">
-      <div className="sk-editorial-rule flex-1 min-w-0">
-        <span dir="ltr" className="font-wordmark text-sm text-[#9A7F4A] shrink-0">{index}</span>
-        <span className="text-[#C2A56B] text-[9px] shrink-0">◆</span>
-        <p className="lux-micro text-[#5B2A4E] shrink-0">{title}</p>
+    <div className="relative flex items-center justify-between gap-3 pt-1">
+      <div className="sk-editorial-rule flex-1 min-w-0 relative">
+        <span aria-hidden="true" className="editorial-watermark absolute -top-6 start-0 -z-0 hidden sm:block">
+          {index}
+        </span>
+        <span dir="ltr" className="font-wordmark text-sm text-[#9A7F4A] shrink-0 relative z-10">{index}</span>
+        <span className="text-[#C2A56B] text-[9px] shrink-0 relative z-10">◆</span>
+        <p className="lux-micro text-[#5B2A4E] shrink-0 relative z-10">{title}</p>
       </div>
-      {right}
+      <div className="relative z-10 shrink-0">{right}</div>
     </div>
   );
 }
@@ -115,6 +234,7 @@ function EditorialHeading({ index, title, right }) {
 export default function App() {
   const [lang, setLang] = useState('en');
   const [tab, setTab] = useState('discover');
+  const [isPaused, setIsPaused] = useState(false);
   const t = TEXT[lang];
 
   const [demoScenarios, setDemoScenarios] = useState([]);
@@ -428,6 +548,29 @@ export default function App() {
         </div>
       </header>
 
+      {/* Compact Real-Data Agent Activity Bar beneath main navigation */}
+      <AgentActivityBar
+        lang={lang}
+        health={health}
+        metrics={m}
+        isPaused={isPaused}
+        onTogglePause={() => {
+          setIsPaused((p) => {
+            const next = !p;
+            showToast(
+              next
+                ? (lang === 'ar' ? 'تم إيقاف المراقبة مؤقتاً.' : 'Monitoring paused.')
+                : (lang === 'ar' ? 'تم استئناف المراقبة النشطة.' : 'Monitoring resumed.')
+            );
+            return next;
+          });
+        }}
+        analyzing={analyzing}
+        searching={searching}
+        loadingRecs={loadingRecs}
+        uploadingCv={uploadingCv}
+      />
+
       {toast && (
         <div className="max-w-6xl mx-auto px-4 sm:px-6 mt-5 w-full animate-editorial-in">
           <div className="sk-lux-matcha-tray px-4 py-2.5 text-xs font-medium flex items-center gap-2">
@@ -438,7 +581,7 @@ export default function App() {
       )}
 
       {/* Main Content */}
-      <main className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 py-7 sm:py-9 w-full space-y-10">
+      <main className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 py-7 sm:py-9 w-full space-y-12">
         {tab === 'discover' && (
           <>
             {report ? (
@@ -454,8 +597,11 @@ export default function App() {
               />
             ) : (
               <>
-                {/* Asymmetric 12-Col Editorial Hero Spread */}
-                <section className="sk-lux-hero p-6 sm:p-9 lg:p-10 animate-editorial-in">
+                {/* Asymmetric 12-Col Editorial Hero Spread with subtle desktop cursor glow */}
+                <section
+                  onMouseMove={handleCursorGlow}
+                  className="sk-lux-hero sk-cursor-lit p-6 sm:p-9 lg:p-10 animate-editorial-in"
+                >
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-stretch">
                     {/* Start (8 cols): Editorial Masthead */}
                     <div className="lg:col-span-8 flex flex-col justify-between gap-6">
@@ -520,22 +666,24 @@ export default function App() {
                     </div>
 
                     {/* End (4 cols): Smoked Glass-Plum Live Intelligence Panel */}
-                    <aside className="lg:col-span-4 sk-lux-glass-plum p-5 flex flex-col justify-between gap-5">
-                      <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#C2A56B]/20">
+                    <aside className="lg:col-span-4 sk-lux-glass-plum p-5 flex flex-col justify-between gap-4">
+                      <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#C2A56B]/20">
                         <span className="lux-micro text-[#E8D5A8]">
                           {lang === 'ar' ? 'مراقب الوكيل الحي' : 'Agent Intelligence'}
                         </span>
                         <span className="inline-flex items-center gap-1.5 text-[10.5px] text-[#DDE5A0]">
-                          <span className="sk-pearl sk-pearl-matcha" />
-                          {analyzing
-                            ? (lang === 'ar' ? 'يفحص الآن' : 'Scanning')
-                            : (lang === 'ar' ? 'جاهز' : 'Standby')}
+                          <span className={`sk-pearl ${isPaused ? 'sk-pearl-plum' : analyzing ? 'sk-pearl-matcha' : 'sk-pearl-gold'}`} />
+                          {isPaused
+                            ? (lang === 'ar' ? 'متوقف' : 'Paused')
+                            : analyzing
+                              ? (lang === 'ar' ? 'يفحص الآن' : 'Scanning')
+                              : (lang === 'ar' ? 'جاهز' : 'Standby')}
                         </span>
                       </div>
 
                       <div className="flex items-center gap-4">
                         <HeroPostureRing metrics={m} lang={lang} />
-                        <div className="space-y-2 flex-1 min-w-0">
+                        <div className="space-y-1.5 flex-1 min-w-0">
                           <div className="text-xs text-[#F3EFE6]/90 leading-snug">
                             {analyzing
                               ? (lang === 'ar' ? 'جارٍ تشغيل 5 طبقات فحص سلمي…' : 'Running 5 passive verification layers…')
@@ -551,23 +699,28 @@ export default function App() {
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-3 gap-2 pt-3 border-t border-[#C2A56B]/20">
+                      {/* Lightweight Architectural Verification Pipeline Schematic */}
+                      <div className="pt-2 border-t border-[#C2A56B]/18">
+                        <ScanningSchematic lang={lang} mode={analyzing ? 'scanning' : 'idle'} />
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-2 pt-2.5 border-t border-[#C2A56B]/20">
                         <div>
                           <div className="text-[10px] text-[#DDE5A0]/75 truncate">{t.metricsLabels.scams}</div>
                           <div className="font-wordmark text-xl text-[#F3EFE6] font-semibold tabular-nums">
-                            <span dir="ltr" className="inline-block">{m?.scamsBlocked || 0}</span>
+                            <AnimatedCounter value={m?.scamsBlocked || 0} />
                           </div>
                         </div>
                         <div>
                           <div className="text-[10px] text-[#DDE5A0]/75 truncate">{t.metricsLabels.injections}</div>
                           <div className="font-wordmark text-xl text-[#E8D5A8] font-semibold tabular-nums">
-                            <span dir="ltr" className="inline-block">{m?.injectionsCaught || 0}</span>
+                            <AnimatedCounter value={m?.injectionsCaught || 0} />
                           </div>
                         </div>
                         <div>
                           <div className="text-[10px] text-[#DDE5A0]/75 truncate">{t.metricsLabels.avgMs}</div>
                           <div className="font-wordmark text-xl text-[#F3EFE6] font-semibold tabular-nums">
-                            <span dir="ltr" className="inline-block">{m?.avgDurationMs ? `${m.avgDurationMs}` : '—'}</span>
+                            {m?.avgDurationMs ? <AnimatedCounter value={m.avgDurationMs} /> : <span dir="ltr" className="inline-block">—</span>}
                           </div>
                         </div>
                       </div>
@@ -600,8 +753,9 @@ export default function App() {
                         <button
                           key={sc.id}
                           disabled={analyzing}
+                          onMouseMove={handleCursorGlow}
                           onClick={() => runScan(sc)}
-                          className={`${meta.surface} ${meta.span} group rounded-lg text-start p-5 sm:p-6 cursor-pointer flex flex-col justify-between gap-4 transition-all duration-200 hover:-translate-y-0.5`}
+                          className={`${meta.surface} ${meta.span} sk-cursor-lit ${meta.dark ? '' : 'sk-cursor-lit-light'} group rounded-lg text-start p-5 sm:p-6 cursor-pointer flex flex-col justify-between gap-4 transition-all duration-200 hover:-translate-y-0.5`}
                         >
                           <div className="space-y-3">
                             <div className="flex items-start justify-between gap-3">
@@ -609,9 +763,9 @@ export default function App() {
                                 <span className={`w-9 h-9 rounded-md border flex items-center justify-center shrink-0 ${meta.iconWrap}`}>
                                   <Icon strokeWidth={1.35} className="w-4 h-4" />
                                 </span>
-                                <div>
-                                  <span dir="ltr" className={`font-wordmark text-sm block leading-none ${meta.dark ? 'text-[#C2A56B]' : 'text-[#9A7F4A]'}`}>
-                                    0{idx + 1}
+                                <div className="text-start">
+                                  <span className={`font-wordmark text-sm block leading-none ${meta.dark ? 'text-[#C2A56B]' : 'text-[#9A7F4A]'}`}>
+                                    <span dir="ltr" className="inline-block">0{idx + 1}</span>
                                   </span>
                                   <span className={`text-[11px] block mt-0.5 truncate max-w-[200px] ${meta.dark ? 'text-[#DDE5A0]/80' : 'text-[#5B2A4E]/80'}`}>
                                     {sc.company}
@@ -644,11 +798,11 @@ export default function App() {
                   </div>
                 </section>
 
-                {/* Section II — Curated Matches (Featured Lead Card + 2-Col Grid) */}
+                {/* Section II — Dynamic Job Intelligence Feed (Curated Matches) */}
                 <section className="space-y-4">
                   <EditorialHeading
                     index="II"
-                    title={t.recommendedTitle}
+                    title={lang === 'ar' ? 'منصة رصد الفرص ومطابقة السيرة الذاتية' : 'Job Intelligence Feed & Profile Matches'}
                     right={
                       cvText ? (
                         <button
@@ -666,35 +820,73 @@ export default function App() {
                   <div className="sk-lux-card p-5 sm:p-7 space-y-5">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#5B2A4E]/85">
                       <span>{t.recommendedSub}</span>
-                      {recsMeta.keywords?.length > 0 && (
-                        <span className="font-mono text-[11px] text-[#9A7F4A]">{recsMeta.keywords.join(' · ')}</span>
-                      )}
+                      <div className="flex flex-wrap items-center gap-2">
+                        {recsMeta.source && (
+                          <span className="text-[10.5px] px-2 py-0.5 rounded-sm sk-pill-unknown font-medium">
+                            {recsMeta.source}
+                          </span>
+                        )}
+                        {recsMeta.keywords?.length > 0 && (
+                          <span className="font-mono text-[11px] text-[#9A7F4A]">{recsMeta.keywords.join(' · ')}</span>
+                        )}
+                      </div>
                     </div>
 
                     {!cvText ? (
-                      <div className="sk-lux-inset p-7 flex flex-col sm:flex-row items-center justify-between gap-4">
-                        <div className="space-y-1 text-center sm:text-start">
-                          <p className="text-sm font-medium text-[#2E1A2B]">
-                            {lang === 'ar' ? 'السيرة الذاتية غير مرفوعة بعد' : 'Awaiting Candidate Dossier'}
-                          </p>
-                          <p className="text-xs text-[#5B2A4E]">{t.noRecsYet}</p>
+                      <div className="sk-lux-inset p-6 sm:p-7 space-y-5">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                          <div className="space-y-1">
+                            <p className="font-editorial text-xl font-semibold text-[#2E1A2B]">
+                              {lang === 'ar' ? 'فعّلي منصة الرصد الذكية برفع سيرتك الذاتية' : 'Activate Your Personal Intelligence Feed'}
+                            </p>
+                            <p className="text-xs text-[#5B2A4E] leading-relaxed max-w-xl">
+                              {t.noRecsYet}
+                            </p>
+                          </div>
+                          <div className="flex flex-wrap gap-2 shrink-0">
+                            <label className="sk-lux-btn-matcha inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold cursor-pointer">
+                              <FileUp strokeWidth={1.35} className="w-3.5 h-3.5" />
+                              <span>{t.uploadCvBtn}</span>
+                              <input type="file" accept=".pdf,.txt,.md" onChange={handleUploadCvFile} className="hidden" />
+                            </label>
+                            {sampleCv && (
+                              <button
+                                onClick={() => handleSaveProfile(sampleCv.text)}
+                                className="sk-lux-btn-plum px-4 py-2 text-xs font-medium cursor-pointer"
+                              >
+                                {t.loadSampleCv}
+                              </button>
+                            )}
+                          </div>
                         </div>
-                        {sampleCv && (
-                          <button
-                            onClick={() => handleSaveProfile(sampleCv.text)}
-                            className="sk-lux-btn-plum px-4 py-2 text-xs font-medium shrink-0 cursor-pointer"
-                          >
-                            {t.loadSampleCv}
-                          </button>
-                        )}
+
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-[#2E1A2B]/10">
+                          {[
+                            ['01', lang === 'ar' ? 'استخراج المهارات' : 'Extract Skills', lang === 'ar' ? 'تُقرأ السيرة في الذاكرة فقط دون تخزين الملف الخام.' : 'Parsed strictly in memory with zero raw file storage.'],
+                            ['02', lang === 'ar' ? 'ترتيب الفرص الحية' : 'Rank Public Feeds', lang === 'ar' ? 'يستعلم الوكيل من مصادر Remotive وArbeitnow العامة.' : 'Queries live Remotive & Arbeitnow read-only APIs.'],
+                            ['03', lang === 'ar' ? 'تحقق سلمي كامل' : 'Passive Verification', lang === 'ar' ? 'تبقى كل فرصة "غير موثّقة" حتى فحص DNS/RDAP الكامل.' : 'Every listing stays Unverified until DNS/RDAP runs.'],
+                          ].map(([n, ttl, sub]) => (
+                            <div key={n} className="sk-lux-tile p-3.5 space-y-1">
+                              <span dir="ltr" className="font-mono text-[10px] text-[#9A7F4A] block">{n}</span>
+                              <p className="text-xs font-semibold text-[#2E1A2B]">{ttl}</p>
+                              <p className="text-[11px] text-[#5B2A4E]/80 leading-relaxed">{sub}</p>
+                            </div>
+                          ))}
+                        </div>
                       </div>
                     ) : loadingRecs ? (
-                      <div className="space-y-3 py-2">
-                        <div className="flex items-center gap-2 text-xs text-[#5B2A4E]">
-                          <Loader2 strokeWidth={1.35} className="w-4 h-4 animate-spin" />
-                          <span>{t.loadingRecs}</span>
+                      <div className="space-y-4 py-1">
+                        <div className="flex items-center justify-between gap-2 text-xs text-[#5B2A4E]">
+                          <span className="inline-flex items-center gap-2">
+                            <Loader2 strokeWidth={1.35} className="w-4 h-4 animate-spin" />
+                            {t.loadingRecs}
+                          </span>
+                          <span className="text-[10.5px] font-mono text-[#9A7F4A]">
+                            {(health?.monitoredSources || []).join(' · ')}
+                          </span>
                         </div>
                         <div className="sk-scan-track" />
+                        <FeedSkeleton count={2} />
                       </div>
                     ) : recsMeta.error ? (
                       <p className="text-xs sk-pill-high p-3.5 rounded-md">{recsMeta.error}</p>
@@ -702,104 +894,162 @@ export default function App() {
                       <p className="sk-lux-inset text-xs text-[#5B2A4E] p-4">{t.noJobsFound}</p>
                     ) : (
                       <div className="space-y-4">
-                        {/* Featured Top Match — Horizontal Editorial Card */}
-                        {featuredRec && (
-                          <article className="sc-card-emerald rounded-lg p-5 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
-                            <div className="md:col-span-8 space-y-2.5">
-                              <div className="flex flex-wrap items-center gap-2">
-                                <span className="lux-micro text-[#5D6617] bg-[#FCF9F4]/80 border border-[#8B962A]/30 px-2.5 py-0.5 rounded-sm">
-                                  {lang === 'ar' ? 'أعلى مطابقة' : 'Top Match'}
-                                </span>
-                                <span className={`inline-flex items-center gap-1.5 text-[10.5px] font-medium px-2.5 py-0.5 rounded-sm ${RISK_PILL[featuredRec.preRisk] || RISK_PILL.LOW}`}>
-                                  <span className={RISK_PEARL[featuredRec.preRisk] || RISK_PEARL.LOW} />
-                                  {t.riskLevels[featuredRec.preRisk]}
-                                </span>
-                              </div>
-                              <h3 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#2E1A2B] leading-snug">
-                                {featuredRec.title}
-                              </h3>
-                              <p className="text-xs text-[#5B2A4E]">
-                                {featuredRec.company} · {featuredRec.location}
-                              </p>
-                              {featuredRec.matchedSkills?.length > 0 && (
-                                <div className="flex flex-wrap gap-1.5 pt-1">
-                                  {featuredRec.matchedSkills.slice(0, 5).map((s) => (
-                                    <span key={s} className="text-[11px] font-medium px-2 py-0.5 rounded-sm bg-[#FCF9F4]/75 border border-[#8B962A]/30 text-[#2E1A2B]">
-                                      {s}
-                                    </span>
-                                  ))}
+                        {/* Featured Top Match — Truthful Intelligence Feed Card */}
+                        {featuredRec && (() => {
+                          const v = resolveFeedVerification(featuredRec, metricsData.traces, lang);
+                          const VIcon = v.Icon;
+                          const ts = formatShortTimestamp(featuredRec.discoveredAt || featuredRec.publishedAt, lang);
+                          return (
+                            <article
+                              onMouseMove={handleCursorGlow}
+                              className={`${v.cardCls} sk-cursor-lit sk-cursor-lit-light rounded-lg p-5 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-5 items-center`}
+                            >
+                              <div className="md:col-span-8 space-y-2.5">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span className="lux-micro text-[#5D6617] bg-[#FCF9F4]/85 border border-[#8B962A]/30 px-2.5 py-0.5 rounded-sm">
+                                    {lang === 'ar' ? 'أعلى مطابقة' : 'Top Match'}
+                                  </span>
+                                  <span className={`inline-flex items-center gap-1.5 text-[10.5px] font-semibold px-2.5 py-0.5 rounded-sm ${v.pillCls}`}>
+                                    <VIcon strokeWidth={1.4} className="w-3 h-3 shrink-0" />
+                                    {v.label}
+                                  </span>
+                                  <span className="text-[10.5px] text-[#5B2A4E] font-medium">
+                                    {featuredRec.source || recsMeta.source || 'Public API'}
+                                  </span>
                                 </div>
-                              )}
-                            </div>
-
-                            <div className="md:col-span-4 flex flex-col md:items-end gap-3 md:border-s md:border-[#8B962A]/25 md:ps-6">
-                              <div className="flex items-baseline gap-1.5" dir="ltr">
-                                <span className="font-wordmark text-5xl font-semibold text-[#2E1A2B] leading-none tabular-nums">
-                                  {featuredRec.matchScore}
-                                </span>
-                                <span className="text-sm font-medium text-[#5D6617]">%</span>
-                              </div>
-                              <div className="w-full max-w-[180px] h-1.5 rounded-sm bg-[#2E1A2B]/12 overflow-hidden">
-                                <div
-                                  style={{ width: `${Math.min(100, featuredRec.matchScore)}%` }}
-                                  className="h-full bg-gradient-to-r from-[#8B962A] to-[#B9C44A]"
-                                />
-                              </div>
-                              <button
-                                disabled={analyzing}
-                                onClick={() => runScan(featuredRec)}
-                                className="sk-lux-btn-plum w-full md:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs font-medium cursor-pointer"
-                              >
-                                <span>{t.analyzeBtn}</span>
-                                <ArrowUpRight strokeWidth={1.35} className="w-3.5 h-3.5 text-[#DDE5A0] rtl:-scale-x-100" />
-                              </button>
-                            </div>
-                          </article>
-                        )}
-
-                        {/* Remaining Matches — Clean 2-Col Architectural Grid */}
-                        {otherRecs.length > 0 && (
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            {otherRecs.map((job) => (
-                              <article key={job.id} className="sk-lux-tile p-5 flex flex-col justify-between gap-4">
-                                <div className="space-y-2.5">
-                                  <div className="flex items-center justify-between gap-2">
-                                    <span className={`inline-flex items-center gap-1.5 text-[10.5px] font-medium px-2.5 py-0.5 rounded-sm ${RISK_PILL[job.preRisk] || RISK_PILL.LOW}`}>
-                                      <span className={RISK_PEARL[job.preRisk] || RISK_PEARL.LOW} />
-                                      {t.riskLevels[job.preRisk]}
-                                    </span>
-                                    <span dir="ltr" className="font-wordmark text-xl font-semibold text-[#2E1A2B] tabular-nums">
-                                      {job.matchScore}%
-                                    </span>
-                                  </div>
-                                  <div>
-                                    <h3 className="font-editorial text-xl font-semibold text-[#2E1A2B] leading-snug line-clamp-2">
-                                      {job.title}
-                                    </h3>
-                                    <p className="text-xs text-[#5B2A4E] mt-1">
-                                      {job.company} · {job.location}
-                                    </p>
-                                  </div>
-                                  {job.matchedSkills?.length > 0 && (
-                                    <div className="flex flex-wrap gap-1.5">
-                                      {job.matchedSkills.slice(0, 4).map((s) => (
-                                        <span key={s} className="text-[10.5px] font-medium px-2 py-0.5 rounded-sm sk-pill-low">
-                                          {s}
-                                        </span>
-                                      ))}
-                                    </div>
+                                <h3 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#2E1A2B] leading-snug">
+                                  {featuredRec.title}
+                                </h3>
+                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#5B2A4E]">
+                                  <span className="font-medium text-[#2E1A2B]">{featuredRec.company}</span>
+                                  <span>·</span>
+                                  <span>{featuredRec.location}</span>
+                                  {ts && (
+                                    <>
+                                      <span>·</span>
+                                      <span dir="ltr" className="inline-flex items-center gap-1 font-mono text-[10.5px] text-[#9A7F4A]">
+                                        <Clock strokeWidth={1.3} className="w-3 h-3" />
+                                        {ts}
+                                      </span>
+                                    </>
                                   )}
+                                </div>
+                                <p className="text-xs text-[#2E1A2B]/82 bg-[#FCF9F4]/65 border border-[#2E1A2B]/8 rounded-sm px-3 py-2 leading-relaxed">
+                                  <strong className="text-[#5B2A4E] font-semibold">{v.riskLabel}:</strong> {v.finding}
+                                </p>
+                                {featuredRec.matchedSkills?.length > 0 && (
+                                  <div className="flex flex-wrap gap-1.5 pt-0.5">
+                                    {featuredRec.matchedSkills.slice(0, 5).map((s) => (
+                                      <span key={s} className="text-[11px] font-medium px-2 py-0.5 rounded-sm bg-[#FCF9F4]/80 border border-[#8B962A]/30 text-[#2E1A2B]">
+                                        {s}
+                                      </span>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+
+                              <div className="md:col-span-4 flex flex-col md:items-end gap-3 md:border-s md:border-[#2E1A2B]/10 md:ps-6">
+                                <div className="flex items-baseline gap-1.5" dir="ltr">
+                                  <span className="font-wordmark text-5xl font-semibold text-[#2E1A2B] leading-none tabular-nums">
+                                    <AnimatedCounter value={featuredRec.matchScore} />
+                                  </span>
+                                  <span className="text-sm font-medium text-[#5D6617]">%</span>
+                                </div>
+                                <div className="w-full max-w-[180px] h-1.5 rounded-sm bg-[#2E1A2B]/12 overflow-hidden">
+                                  <div
+                                    style={{ width: `${Math.min(100, featuredRec.matchScore)}%` }}
+                                    className="h-full bg-gradient-to-r from-[#8B962A] to-[#B9C44A] transition-all duration-700"
+                                  />
                                 </div>
                                 <button
                                   disabled={analyzing}
-                                  onClick={() => runScan(job)}
-                                  className="sk-lux-btn-cream w-full inline-flex items-center justify-center gap-2 py-2 text-xs font-medium cursor-pointer"
+                                  onClick={() => runScan(featuredRec)}
+                                  className="sk-lux-btn-plum w-full md:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs font-medium cursor-pointer"
                                 >
                                   <span>{t.analyzeBtn}</span>
-                                  <ArrowUpRight strokeWidth={1.35} className="w-3.5 h-3.5 text-[#5B2A4E] rtl:-scale-x-100" />
+                                  <ArrowUpRight strokeWidth={1.35} className="w-3.5 h-3.5 text-[#DDE5A0] rtl:-scale-x-100" />
                                 </button>
-                              </article>
-                            ))}
+                              </div>
+                            </article>
+                          );
+                        })()}
+
+                        {/* Remaining Feed Items — Differentiated Status Cards */}
+                        {otherRecs.length > 0 && (
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            {otherRecs.map((job) => {
+                              const v = resolveFeedVerification(job, metricsData.traces, lang);
+                              const VIcon = v.Icon;
+                              const ts = formatShortTimestamp(job.discoveredAt || job.publishedAt, lang);
+                              return (
+                                <article
+                                  key={job.id}
+                                  onMouseMove={handleCursorGlow}
+                                  className={`${v.cardCls} sk-cursor-lit sk-cursor-lit-light rounded-lg p-5 flex flex-col justify-between gap-3.5 transition-all duration-200 hover:-translate-y-0.5`}
+                                >
+                                  <div className="space-y-2.5">
+                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                      <span className={`inline-flex items-center gap-1.5 text-[10.5px] font-semibold px-2.5 py-0.5 rounded-sm ${v.pillCls}`}>
+                                        <VIcon strokeWidth={1.4} className="w-3 h-3 shrink-0" />
+                                        {v.label}
+                                      </span>
+                                      <span dir="ltr" className="font-wordmark text-xl font-semibold text-[#2E1A2B] tabular-nums">
+                                        {job.matchScore}%
+                                      </span>
+                                    </div>
+                                    <div>
+                                      <h3 className="font-editorial text-xl font-semibold text-[#2E1A2B] leading-snug line-clamp-2">
+                                        {job.title}
+                                      </h3>
+                                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[#5B2A4E] mt-1">
+                                        <span className="font-medium text-[#2E1A2B]">{job.company}</span>
+                                        <span>·</span>
+                                        <span>{job.source || recsMeta.source || 'Public API'}</span>
+                                        {ts && (
+                                          <>
+                                            <span>·</span>
+                                            <span dir="ltr" className="font-mono text-[10px] text-[#9A7F4A]">{ts}</span>
+                                          </>
+                                        )}
+                                      </div>
+                                    </div>
+                                    <p className="text-[11px] text-[#2E1A2B]/80 bg-[#FCF9F4]/60 border border-[#2E1A2B]/8 rounded-sm px-2.5 py-1.5 leading-relaxed">
+                                      {v.finding}
+                                    </p>
+                                    {job.matchedSkills?.length > 0 && (
+                                      <div className="flex flex-wrap gap-1.5">
+                                        {job.matchedSkills.slice(0, 4).map((s) => (
+                                          <span key={s} className="text-[10.5px] font-medium px-2 py-0.5 rounded-sm sk-pill-low">
+                                            {s}
+                                          </span>
+                                        ))}
+                                      </div>
+                                    )}
+                                  </div>
+                                  <div className="flex items-center gap-2">
+                                    <button
+                                      disabled={analyzing}
+                                      onClick={() => runScan(job)}
+                                      className="sk-lux-btn-cream flex-1 inline-flex items-center justify-center gap-2 py-2 text-xs font-medium cursor-pointer"
+                                    >
+                                      <span>{t.analyzeBtn}</span>
+                                      <ArrowUpRight strokeWidth={1.35} className="w-3.5 h-3.5 text-[#5B2A4E] rtl:-scale-x-100" />
+                                    </button>
+                                    {job.url && /^https?:\/\//i.test(job.url) && (
+                                      <a
+                                        href={job.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        title={lang === 'ar' ? 'فتح المصدر الأصلي' : 'Open original listing'}
+                                        className="sk-lux-btn-cream p-2 inline-flex items-center justify-center text-[#5B2A4E]"
+                                      >
+                                        <ExternalLink strokeWidth={1.3} className="w-3.5 h-3.5" />
+                                      </a>
+                                    )}
+                                  </div>
+                                </article>
+                              );
+                            })}
                           </div>
                         )}
                       </div>
@@ -809,7 +1059,7 @@ export default function App() {
               </>
             )}
 
-            {/* Section III — Asymmetric 5 / 7 Split: Live Search + Manual Intake */}
+            {/* Section III — Asymmetric 5 / 7 Split: Live Intelligence Search + Manual Intake */}
             <section className="space-y-4">
               <EditorialHeading
                 index="III"
@@ -818,11 +1068,16 @@ export default function App() {
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
                 {/* 5 cols: Live Search Folio */}
                 <div className="lg:col-span-5 sk-lux-card p-6 flex flex-col gap-4">
-                  <div>
-                    <p className="lux-micro text-[#5B2A4E]">{t.searchTitle}</p>
-                    <p className="text-xs text-[#5B2A4E]/80 mt-1">
-                      {jobsSource || (lang === 'ar' ? 'استعلام مباشر من منصات الوظائف عن بُعد العامة.' : 'Query live public remote career feeds directly.')}
-                    </p>
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <p className="lux-micro text-[#5B2A4E]">{t.searchTitle}</p>
+                      <p className="text-xs text-[#5B2A4E]/80 mt-1">
+                        {jobsSource || (lang === 'ar' ? 'استعلام مباشر من منصات الوظائف عن بُعد العامة.' : 'Query live public remote career feeds directly.')}
+                      </p>
+                    </div>
+                    <span dir="ltr" className="text-[10px] font-mono text-[#9A7F4A] shrink-0">
+                      {(health?.monitoredSourcesCount ?? 2)} APIs
+                    </span>
                   </div>
 
                   <form onSubmit={handleSearchJobs} className="flex gap-2">
@@ -845,7 +1100,7 @@ export default function App() {
                     </button>
                   </form>
 
-                  {/* Quick editorial term chips (eliminates awkward blank space) */}
+                  {/* Quick editorial term chips */}
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="text-[10.5px] text-[#9A7F4A] me-1">
                       {lang === 'ar' ? 'اقتراح:' : 'Quick:'}
@@ -862,45 +1117,72 @@ export default function App() {
                     ))}
                   </div>
 
-                  {searching && <div className="sk-scan-track" />}
+                  {searching && (
+                    <div className="space-y-2.5">
+                      <div className="sk-scan-track" />
+                      <div className="sk-skeleton h-14 w-full" />
+                      <div className="sk-skeleton h-14 w-full" />
+                    </div>
+                  )}
                   {jobsError && <p className="text-xs sk-pill-high p-3 rounded-md">{jobsError}</p>}
 
-                  {jobs.length > 0 ? (
-                    <div className="space-y-2.5 max-h-[340px] overflow-y-auto flex-1">
-                      {jobs.map((job) => (
-                        <div key={job.id} className="sk-lux-inset p-3.5 flex items-center justify-between gap-3">
-                          <div className="min-w-0">
-                            <h3 className="text-sm font-semibold text-[#2E1A2B] truncate">{job.title}</h3>
-                            <p className="text-xs text-[#5B2A4E] truncate mt-0.5">
-                              {job.company} · {job.location}
-                            </p>
+                  {!searching && jobs.length > 0 ? (
+                    <div className="space-y-2.5 max-h-[360px] overflow-y-auto flex-1">
+                      {jobs.map((job) => {
+                        const v = resolveFeedVerification(job, metricsData.traces, lang);
+                        const ts = formatShortTimestamp(job.discoveredAt || job.publishedAt, lang);
+                        return (
+                          <div key={job.id} className={`${v.cardCls} rounded-md p-3.5 space-y-2`}>
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="min-w-0">
+                                <h3 className="text-sm font-semibold text-[#2E1A2B] truncate">{job.title}</h3>
+                                <p className="text-[11px] text-[#5B2A4E] truncate mt-0.5">
+                                  {job.company} · {job.source || jobsSource}
+                                  {ts ? ` · ${ts}` : ''}
+                                </p>
+                              </div>
+                              <button
+                                disabled={analyzing}
+                                onClick={() => runScan(job)}
+                                className="sk-lux-btn-matcha shrink-0 px-3 py-1.5 text-xs font-semibold cursor-pointer"
+                              >
+                                {t.analyzeBtn}
+                              </button>
+                            </div>
+                            <div className="flex flex-wrap items-center justify-between gap-2 text-[10.5px]">
+                              <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-sm font-medium ${v.pillCls}`}>
+                                <span className={v.pearl} />
+                                {v.label}
+                              </span>
+                              <span className="text-[#5B2A4E]/80 truncate">{v.riskLabel}</span>
+                            </div>
                           </div>
-                          <button
-                            disabled={analyzing}
-                            onClick={() => runScan(job)}
-                            className="sk-lux-btn-matcha shrink-0 px-3 py-1.5 text-xs font-semibold cursor-pointer"
-                          >
-                            {t.analyzeBtn}
-                          </button>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   ) : !searching && jobsSource && !jobsError ? (
                     <p className="sk-lux-inset text-xs text-[#5B2A4E] p-4 flex-1 flex items-center justify-center text-center">
                       {t.noJobsFound}
                     </p>
-                  ) : (
-                    <div className="sk-lux-inset p-5 flex-1 flex flex-col justify-center gap-2 text-center">
+                  ) : !searching ? (
+                    <div className="sk-lux-inset p-5 flex-1 flex flex-col justify-center gap-3 text-center">
                       <p className="font-editorial text-lg text-[#2E1A2B]">
-                        {lang === 'ar' ? 'اكتشفي فرصاً حية خلال ثوانٍ' : 'Source Verified Remote Roles'}
+                        {lang === 'ar' ? 'استعلام مباشر من المصادر العامة' : 'Query Public Remote Sources'}
                       </p>
                       <p className="text-[11.5px] text-[#5B2A4E]/80 leading-relaxed">
                         {lang === 'ar'
-                          ? 'ابحثي بمهارة محددة أو اضغطي أحد الاقتراحات أعلاه لفحص النطاق والمواءمة قبل التقديم.'
-                          : 'Enter a role keyword or tap a quick filter above to inspect any posting with passive safeguards.'}
+                          ? 'ابحثي بمهارة محددة أو اضغطي أحد الاقتراحات أعلاه. تبقى كل نتيجة غير موثّقة حتى تشغيل فحص DNS/RDAP الكامل.'
+                          : 'Enter a role keyword or tap a quick filter. Every result remains Unverified until passive DNS/RDAP verification runs.'}
                       </p>
+                      <div className="flex flex-wrap justify-center gap-1.5 pt-1">
+                        {(health?.monitoredSources?.length ? health.monitoredSources : ['Remotive API', 'Arbeitnow API']).map((src) => (
+                          <span key={src} className="text-[10px] font-mono px-2 py-0.5 rounded-sm bg-[#FCF9F4] border border-[#C2A56B]/35 text-[#5B2A4E]">
+                            {src}
+                          </span>
+                        ))}
+                      </div>
                     </div>
-                  )}
+                  ) : null}
                 </div>
 
                 {/* 7 cols: Official Manual Inspection Dossier */}

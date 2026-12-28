@@ -46,6 +46,9 @@ function rateLimit(req, res, next) {
   next();
 }
 
+const LIVE_NET_ENABLED = process.env.ENABLE_LIVE_NETWORK_CHECKS !== 'false';
+const MONITORED_SOURCES = LIVE_NET_ENABLED ? ['Remotive API', 'Arbeitnow API'] : [];
+
 // Health check
 app.get('/api/health', (_req, res) => {
   res.json({
@@ -54,6 +57,9 @@ app.get('/api/health', (_req, res) => {
     aiConfigured: Boolean(process.env.GEMINI_API_KEY),
     maxTurns: Number(process.env.MAX_AGENT_TURNS) || 5,
     mode: process.env.GEMINI_API_KEY ? 'live_ai' : 'offline_fallback',
+    liveChecksEnabled: LIVE_NET_ENABLED,
+    monitoredSources: MONITORED_SOURCES,
+    monitoredSourcesCount: MONITORED_SOURCES.length,
   });
 });
 
@@ -385,6 +391,9 @@ app.get('/api/metrics', (_req, res) => {
       avgDurationMs,
       avgCostUsd,
       trackedCount: store.applications.length,
+      lastScanAt: store.traces[0]?.createdAt || null,
+      monitoredSources: MONITORED_SOURCES,
+      monitoredSourcesCount: MONITORED_SOURCES.length,
     },
     traces: store.traces.slice(0, 20),
   });

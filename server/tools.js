@@ -586,12 +586,28 @@ export async function recommendJobsForCv({ cvText = '', targetRole = '', limit =
       : scam.scamScore >= 20
         ? 'MEDIUM'
         : 'LOW';
+    const verificationStatus = scam.promptInjectionDetected || preRisk === 'HIGH' || preRisk === 'MEDIUM'
+      ? 'suspicious'
+      : 'unverified';
+    const preSummaryEn = scam.promptInjectionDetected
+      ? 'Potential prompt injection pattern found in listing text. Full inspection strongly recommended.'
+      : scam.scamSignals.length > 0
+        ? `${scam.scamSignals.length} text risk signal(s) flagged during pre-screen. Run full inspection before engaging.`
+        : 'Text pre-screen found no obvious scam keywords — DNS/RDAP verification still pending.';
+    const preSummaryAr = scam.promptInjectionDetected
+      ? 'تم رصد نمط حقن أوامر محتمل في نص الإعلان. يُنصح بالفحص الكامل قبل التفاعل.'
+      : scam.scamSignals.length > 0
+        ? `رُصدت ${scam.scamSignals.length} إشارة خطر نصية في الفحص المبدئي. شغّلي الفحص الكامل.`
+        : 'لم تظهر كلمات احتيال واضحة نصياً — لا يزال فحص DNS/RDAP الكامل مطلوباً قبل التوثيق.';
     return {
       ...job,
       matchScore: cvMatch.matchScore ?? 0,
       matchedSkills: cvMatch.matchedSkills || [],
       missingSkills: cvMatch.missingSkills || [],
       preRisk,
+      verificationStatus,
+      preSummaryEn,
+      preSummaryAr,
       scamSignalsCount: scam.scamSignals.length,
       promptInjectionDetected: scam.promptInjectionDetected,
     };
