@@ -1,23 +1,290 @@
 @import "tailwindcss";
 
 :root {
+  --aubergine: #2E1A2B;
+  --plum: #5B2A4E;
+  --matcha: #B9C44A;
+  --lime-soft: #DDE5A0;
+  --cream: #F3EFE6;
+  --cream-light: #FAF7F1;
+  --cream-deep: #E7E0D0;
+  --cream-edge: #D3C9B4;
   --font-en: 'Inter', system-ui, -apple-system, sans-serif;
   --font-ar: 'Cairo', system-ui, -apple-system, sans-serif;
 }
 
 body {
   font-family: var(--font-en);
-  background: #f8fafc;
-  color: #0f172a;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(221, 229, 160, 0.28), transparent 40%),
+    radial-gradient(circle at 88% 12%, rgba(91, 42, 78, 0.08), transparent 38%),
+    linear-gradient(180deg, #F6F2EA 0%, #EFE9DC 100%);
+  color: var(--aubergine);
+  min-height: 100vh;
 }
 
 html[dir="rtl"] body {
   font-family: var(--font-ar);
 }
 
-.card {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+/* Raised tactile ceramic/paper card */
+.sk-card {
+  background: linear-gradient(180deg, #FCF9F3 0%, #EFE9DC 100%);
+  border: 1px solid #DCD2BE;
+  border-radius: 1.25rem;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(46, 26, 43, 0.06),
+    0 12px 26px -14px rgba(46, 26, 43, 0.28),
+    0 3px 8px rgba(46, 26, 43, 0.07);
+}
+
+/* Subtle raised inner tile */
+.sk-tile {
+  background: linear-gradient(180deg, #F9F6EF 0%, #ECE5D6 100%);
+  border: 1px solid #D9CEB8;
   border-radius: 1rem;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 4px 10px -4px rgba(46, 26, 43, 0.16);
+}
+
+/* Recessed paper well / input tray */
+.sk-inset {
+  background: #E8E1D1;
+  border: 1px solid #CFC4AD;
+  border-radius: 0.9rem;
+  box-shadow:
+    inset 0 2px 6px rgba(46, 26, 43, 0.14),
+    inset 0 1px 2px rgba(46, 26, 43, 0.09),
+    0 1px 0 rgba(255, 255, 255, 0.88);
+}
+
+.sk-input {
+  background: #ECE6D8;
+  border: 1px solid #CBC0A9;
+  border-radius: 0.85rem;
+  color: var(--aubergine);
+  box-shadow:
+    inset 0 2px 5px rgba(46, 26, 43, 0.12),
+    0 1px 0 rgba(255, 255, 255, 0.85);
+  transition: box-shadow 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.sk-input::placeholder {
+  color: rgba(46, 26, 43, 0.48);
+}
+
+.sk-input:focus {
+  outline: none;
+  background: #F7F3EA;
+  border-color: var(--plum);
+  box-shadow:
+    inset 0 1px 3px rgba(46, 26, 43, 0.08),
+    0 0 0 3px rgba(185, 196, 74, 0.45);
+}
+
+/* Deep plum embossed bezel / hero plate */
+.sk-plum-panel {
+  background:
+    radial-gradient(circle at 85% 20%, rgba(185, 196, 74, 0.18), transparent 42%),
+    linear-gradient(145deg, #6A335C 0%, #5B2A4E 42%, #2E1A2B 100%);
+  border: 1px solid #241221;
+  border-radius: 1.5rem;
+  color: var(--cream);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.25),
+    inset 0 -3px 10px rgba(0, 0, 0, 0.35),
+    0 18px 34px -14px rgba(46, 26, 43, 0.55),
+    0 6px 12px rgba(46, 26, 43, 0.2);
+}
+
+/* Soft matcha embossed surface */
+.sk-matcha-well {
+  background: linear-gradient(180deg, #E6ECC0 0%, #DDE5A0 100%);
+  border: 1px solid #BFC877;
+  border-radius: 1rem;
+  color: var(--aubergine);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    0 4px 10px -4px rgba(46, 26, 43, 0.15);
+}
+
+/* Embossed review stamp frame */
+.sk-stamp-card {
+  background: linear-gradient(180deg, #FBF8F1 0%, #EBE3D2 100%);
+  border: 2px dashed rgba(91, 42, 78, 0.38);
+  border-radius: 1.35rem;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 12px 28px -14px rgba(46, 26, 43, 0.28);
+}
+
+/* Physical tactile push buttons */
+.sk-btn-matcha {
+  background: linear-gradient(180deg, #CED862 0%, #B9C44A 56%, #9FA935 100%);
+  color: var(--aubergine);
+  border: 1px solid #8D972A;
+  border-radius: 0.9rem;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 4px 0 #767F21,
+    0 8px 14px -6px rgba(46, 26, 43, 0.32);
+  transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+}
+.sk-btn-matcha:hover:not(:disabled) {
+  filter: brightness(1.03);
+}
+.sk-btn-matcha:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 1px 2px rgba(46, 26, 43, 0.2),
+    0 1px 0 #767F21;
+}
+
+.sk-btn-plum {
+  background: linear-gradient(180deg, #733963 0%, #5B2A4E 56%, #411B37 100%);
+  color: var(--cream);
+  border: 1px solid #2A1527;
+  border-radius: 0.9rem;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 4px 0 #2E1A2B,
+    0 8px 16px -6px rgba(46, 26, 43, 0.42);
+  transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+}
+.sk-btn-plum:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+.sk-btn-plum:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.35),
+    0 1px 0 #2E1A2B;
+}
+
+.sk-btn-cream {
+  background: linear-gradient(180deg, #FEFDF9 0%, #ECE5D5 100%);
+  color: var(--aubergine);
+  border: 1px solid #CDC2AB;
+  border-radius: 0.85rem;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 3px 0 #BEB196,
+    0 6px 12px -6px rgba(46, 26, 43, 0.2);
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+.sk-btn-cream:hover:not(:disabled) {
+  background: linear-gradient(180deg, #FFFFFF 0%, #F1EBDD 100%);
+}
+.sk-btn-cream:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1px 2px rgba(46, 26, 43, 0.12),
+    0 1px 0 #BEB196;
+}
+
+.sk-btn-danger {
+  background: linear-gradient(180deg, #8E3150 0%, #71223C 60%, #4E1629 100%);
+  color: var(--cream);
+  border: 1px solid #3C0F1F;
+  border-radius: 0.9rem;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 4px 0 #340E1C,
+    0 8px 14px -6px rgba(52, 14, 28, 0.42);
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+.sk-btn-danger:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.35),
+    0 1px 0 #340E1C;
+}
+
+/* Tactile metallic badge & LED indicator */
+.sk-logo-plate {
+  background: linear-gradient(155deg, #6E365F 0%, #2E1A2B 100%);
+  border: 1px solid #20101D;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.3),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.4),
+    0 4px 10px -2px rgba(46, 26, 43, 0.42);
+}
+
+.sk-led {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  box-shadow:
+    inset 0 -1px 2px rgba(0, 0, 0, 0.35),
+    inset 0 1px 1px rgba(255, 255, 255, 0.65);
+}
+.sk-led-matcha {
+  background: radial-gradient(circle at 35% 30%, #EFF5BA, #B9C44A 65%, #778022);
+  box-shadow: 0 0 8px rgba(185, 196, 74, 0.7), inset 0 1px 1px rgba(255, 255, 255, 0.75);
+}
+.sk-led-plum {
+  background: radial-gradient(circle at 35% 30%, #C085B0, #5B2A4E 70%, #2E1A2B);
+  box-shadow: 0 0 7px rgba(91, 42, 78, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.5);
+}
+.sk-led-danger {
+  background: radial-gradient(circle at 35% 30%, #F2A0B8, #A83254 68%, #571429);
+  box-shadow: 0 0 8px rgba(168, 50, 84, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.6);
+}
+
+/* Embossed divider groove */
+.sk-groove {
+  height: 2px;
+  background: linear-gradient(180deg, rgba(46, 26, 43, 0.14) 0%, rgba(255, 255, 255, 0.85) 100%);
+  border: 0;
+}
+
+.sk-tab-active {
+  background: linear-gradient(180deg, #6E365F 0%, #5B2A4E 55%, #3B1A33 100%);
+  color: var(--cream);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 2px 6px rgba(46, 26, 43, 0.35);
+}
+
+.sk-pill-matcha {
+  background: linear-gradient(180deg, #ECF1C8 0%, #DDE5A0 100%);
+  color: var(--aubergine);
+  border: 1px solid #B5BE6B;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+.sk-pill-plum {
+  background: linear-gradient(180deg, #683259 0%, #4C2141 100%);
+  color: var(--cream);
+  border: 1px solid #2E1A2B;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.sk-pill-cream {
+  background: linear-gradient(180deg, #FAF7F0 0%, #E7DFCE 100%);
+  color: var(--aubergine);
+  border: 1px solid #C8BCA4;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.sk-pill-danger {
+  background: linear-gradient(180deg, #8B2F4D 0%, #5F1B33 100%);
+  color: #FAF4F6;
+  border: 1px solid #3D0F20;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.sk-pill-olive-warn {
+  background: linear-gradient(180deg, #F0E6BE 0%, #E3D393 100%);
+  color: #2E1A2B;
+  border: 1px solid #C0AE68;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
 }
