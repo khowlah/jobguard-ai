@@ -54,7 +54,7 @@ const SCENARIO_META = {
   demo_legit: {
     surface: 'sc-card-emerald',
     icon: Building2,
-    iconWrap: 'bg-[#DDE5A0]/55 text-[#5D6617] border-[#8B962A]/35',
+    iconWrap: 'bg-[#D1D65D]/16 text-[#D1D65D] border-[#D1D65D]/38',
     badgeClass: 'sk-pill-low',
     pearl: 'sk-pearl sk-pearl-matcha',
     dark: false,
@@ -65,7 +65,7 @@ const SCENARIO_META = {
   demo_scam: {
     surface: 'sc-card-rose',
     icon: AlertTriangle,
-    iconWrap: 'bg-[#F6EAEE] text-[#6E1F3A] border-[#6E1F3A]/30',
+    iconWrap: 'bg-[#8F2347]/30 text-[#F7B6CA] border-[#DF7B9A]/40',
     badgeClass: 'sk-pill-high',
     pearl: 'sk-pearl sk-pearl-wine',
     dark: false,
@@ -76,7 +76,7 @@ const SCENARIO_META = {
   demo_insufficient: {
     surface: 'sc-card-amber',
     icon: FileSearch,
-    iconWrap: 'bg-[#F5EFE0] text-[#705520] border-[#C2A56B]/45',
+    iconWrap: 'bg-[#C7AD74]/16 text-[#EFE0BC] border-[#C7AD74]/42',
     badgeClass: 'sk-pill-medium',
     pearl: 'sk-pearl sk-pearl-gold',
     dark: false,
@@ -87,7 +87,7 @@ const SCENARIO_META = {
   demo_injection: {
     surface: 'sc-card-purple',
     icon: Terminal,
-    iconWrap: 'bg-[#21121F]/70 text-[#E8D5A8] border-[#C2A56B]/45',
+    iconWrap: 'bg-[#1A0B17]/70 text-[#E8D5A8] border-[#C7AD74]/42',
     badgeClass: 'sk-pill-gold-dark',
     pearl: 'sk-pearl sk-pearl-gold',
     dark: true,
@@ -103,8 +103,8 @@ const QUICK_SEARCH_TERMS = ['react', 'python', 'node.js', 'support'];
 function Wordmark({ size = 'text-[27px]', dark = false }) {
   return (
     <span className={`font-wordmark ${size} font-semibold leading-none tracking-[-0.015em] select-none`} dir="ltr">
-      <span className={dark ? 'text-[#F3EFE6]' : 'text-[#2E1A2B]'}>JobGuard</span>{' '}
-      <span className={dark ? 'text-[#DDE5A0]' : 'text-[#8B962A]'}>AI</span>
+      <span className={'text-[#F2EEE5]'}>JobGuard</span>{' '}
+      <span className={'text-[#D1D65D]'}>AI</span>
     </span>
   );
 }
@@ -222,9 +222,9 @@ function EditorialHeading({ index, title, right }) {
         <span aria-hidden="true" className="editorial-watermark absolute -top-6 start-0 -z-0 hidden sm:block">
           {index}
         </span>
-        <span dir="ltr" className="font-wordmark text-sm text-[#9A7F4A] shrink-0 relative z-10">{index}</span>
-        <span className="text-[#C2A56B] text-[9px] shrink-0 relative z-10">◆</span>
-        <p className="lux-micro text-[#5B2A4E] shrink-0 relative z-10">{title}</p>
+        <span dir="ltr" className="font-wordmark text-sm text-[#D6BF8E] shrink-0 relative z-10">{index}</span>
+        <span className="text-[#D6BF8E] text-[9px] shrink-0 relative z-10">◆</span>
+        <p className="lux-micro text-[#E8D5E2] shrink-0 relative z-10">{title}</p>
       </div>
       <div className="relative z-10 shrink-0">{right}</div>
     </div>
@@ -481,15 +481,15 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col">
       {/* Porcelain Editorial Header with Champagne Hairline Rule */}
-      <header className="sticky top-0 z-30 bg-[#F3EFE6]/92 backdrop-blur-md border-b border-[#2E1A2B]/10 shadow-[0_12px_28px_-20px_rgba(46,26,43,0.34)]">
-        <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-[#C2A56B]/65 to-transparent" />
+      <header className="sticky top-0 z-30 bg-[#24101F]/92 backdrop-blur-md border-b border-[#F2EEE5]/12 shadow-[0_12px_28px_-20px_rgba(46,26,43,0.34)]">
+        <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-[#D1D65D]/55 to-transparent" />
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
           <button
             onClick={() => { setTab('discover'); setReport(null); }}
             className="flex flex-col items-start text-start cursor-pointer"
           >
             <Wordmark />
-            <span className="text-[10.5px] uppercase tracking-[0.16em] text-[#5B2A4E]/80 mt-1 font-medium">
+            <span className="text-[10.5px] uppercase tracking-[0.16em] text-[#F2EEE5]/74 mt-1 font-medium">
               {t.tagline}
             </span>
           </button>
@@ -507,7 +507,7 @@ export default function App() {
               onClick={() => setLang((l) => (l === 'en' ? 'ar' : 'en'))}
               className="sk-lux-btn-cream inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium cursor-pointer"
             >
-              <Globe strokeWidth={1.25} className="w-3.5 h-3.5 text-[#5B2A4E]" />
+              <Globe strokeWidth={1.25} className="w-3.5 h-3.5 text-[#E8D5E2]" />
               <span>{lang === 'en' ? 'العربية' : 'EN'}</span>
             </button>
             <button
@@ -534,14 +534,14 @@ export default function App() {
                 className={`px-3.5 sm:px-4 py-1.5 rounded-sm text-xs font-medium whitespace-nowrap transition cursor-pointer ${
                   tab === id
                     ? 'sk-lux-tab-active'
-                    : 'text-[#5B2A4E] hover:bg-[#F3EFE6]/75'
+                    : 'text-[#E8D5E2] hover:bg-[#542443]/65'
                 }`}
               >
                 <span className="lux-micro">{label}</span>
               </button>
             ))}
           </nav>
-          <span className="hidden lg:inline-flex items-center gap-2 text-[10.5px] text-[#9A7F4A] tracking-wide">
+          <span className="hidden lg:inline-flex items-center gap-2 text-[10.5px] text-[#D6BF8E] tracking-wide">
             <span className="sk-pearl sk-pearl-gold" />
             {lang === 'ar' ? 'لا يُرسل أي طلب دون موافقتك' : 'Human Approval Required'}
           </span>
@@ -606,16 +606,16 @@ export default function App() {
                     {/* Start (8 cols): Editorial Masthead */}
                     <div className="lg:col-span-8 flex flex-col justify-between gap-6">
                       <div className="space-y-4">
-                        <span className="inline-flex items-center gap-2.5 text-[10.5px] font-medium px-3 py-1 rounded-sm bg-[#21121F]/65 text-[#E8D5A8] border border-[#C2A56B]/30">
+                        <span className="inline-flex items-center gap-2.5 text-[10.5px] font-medium px-3 py-1 rounded-sm bg-[#1A0B17]/65 text-[#E8D5A8] border border-[#C7AD74]/30">
                           <span className="sk-live-ring">
                             <span className="sk-pearl sk-pearl-matcha" />
                           </span>
                           <span className="lux-micro">{t.heroKicker}</span>
                         </span>
-                        <h1 className="font-editorial text-3xl sm:text-5xl font-medium leading-[1.12] text-[#F3EFE6] max-w-2xl">
+                        <h1 className="font-editorial text-3xl sm:text-5xl font-medium leading-[1.12] text-[#F2EEE5] max-w-2xl">
                           {t.heroTitle}
                         </h1>
-                        <p className="text-sm text-[#DDE5A0]/86 max-w-xl leading-relaxed">
+                        <p className="text-sm text-[#D1D65D]/86 max-w-xl leading-relaxed">
                           {t.heroSub}
                         </p>
                       </div>
@@ -641,24 +641,24 @@ export default function App() {
                             </button>
                           )}
                           {cvText && (
-                            <span className="inline-flex items-center gap-1.5 text-[11px] text-[#DDE5A0] px-2.5 py-1 rounded-sm bg-[#21121F]/55 border border-[#B9C44A]/35">
+                            <span className="inline-flex items-center gap-1.5 text-[11px] text-[#D1D65D] px-2.5 py-1 rounded-sm bg-[#1A0B17]/55 border border-[#B9C44A]/35">
                               <Check strokeWidth={1.5} className="w-3 h-3" />
                               {lang === 'ar' ? 'السيرة الذاتية مفعّلة للمطابقة' : 'CV active for matching'}
                             </span>
                           )}
                         </div>
 
-                        <div className="pt-4 border-t border-[#C2A56B]/22 flex flex-wrap gap-x-6 gap-y-2 text-[11px] text-[#F3EFE6]/72">
+                        <div className="pt-4 border-t border-[#C7AD74]/22 flex flex-wrap gap-x-6 gap-y-2 text-[11px] text-[#F2EEE5]/72">
                           <span className="inline-flex items-center gap-1.5">
-                            <ShieldCheck strokeWidth={1.25} className="w-3.5 h-3.5 text-[#C2A56B]" />
+                            <ShieldCheck strokeWidth={1.25} className="w-3.5 h-3.5 text-[#D6BF8E]" />
                             {lang === 'ar' ? 'فحص DNS وRDAP سلمي' : 'Passive DNS & RDAP'}
                           </span>
                           <span className="inline-flex items-center gap-1.5">
-                            <Lock strokeWidth={1.25} className="w-3.5 h-3.5 text-[#C2A56B]" />
+                            <Lock strokeWidth={1.25} className="w-3.5 h-3.5 text-[#D6BF8E]" />
                             {lang === 'ar' ? 'موافقة بشرية إلزامية' : 'Mandatory Human Sign-off'}
                           </span>
                           <span className="inline-flex items-center gap-1.5">
-                            <Eye strokeWidth={1.25} className="w-3.5 h-3.5 text-[#C2A56B]" />
+                            <Eye strokeWidth={1.25} className="w-3.5 h-3.5 text-[#D6BF8E]" />
                             {lang === 'ar' ? 'عزل حقن الأوامر' : 'Injection Quarantine'}
                           </span>
                         </div>
@@ -667,11 +667,11 @@ export default function App() {
 
                     {/* End (4 cols): Smoked Glass-Plum Live Intelligence Panel */}
                     <aside className="lg:col-span-4 sk-lux-glass-plum p-5 flex flex-col justify-between gap-4">
-                      <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#C2A56B]/20">
+                      <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#C7AD74]/20">
                         <span className="lux-micro text-[#E8D5A8]">
                           {lang === 'ar' ? 'مراقب الوكيل الحي' : 'Agent Intelligence'}
                         </span>
-                        <span className="inline-flex items-center gap-1.5 text-[10.5px] text-[#DDE5A0]">
+                        <span className="inline-flex items-center gap-1.5 text-[10.5px] text-[#D1D65D]">
                           <span className={`sk-pearl ${isPaused ? 'sk-pearl-plum' : analyzing ? 'sk-pearl-matcha' : 'sk-pearl-gold'}`} />
                           {isPaused
                             ? (lang === 'ar' ? 'متوقف' : 'Paused')
@@ -684,14 +684,14 @@ export default function App() {
                       <div className="flex items-center gap-4">
                         <HeroPostureRing metrics={m} lang={lang} />
                         <div className="space-y-1.5 flex-1 min-w-0">
-                          <div className="text-xs text-[#F3EFE6]/90 leading-snug">
+                          <div className="text-xs text-[#F2EEE5]/90 leading-snug">
                             {analyzing
                               ? (lang === 'ar' ? 'جارٍ تشغيل 5 طبقات فحص سلمي…' : 'Running 5 passive verification layers…')
                               : (m?.totalRuns || 0) > 0
                                 ? (lang === 'ar' ? 'ملخص الفحوصات الحقيقية لهذه الجلسة.' : 'Live posture from session inspections.')
                                 : (lang === 'ar' ? 'ارفعي سيرة ذاتية أو اختاري سيناريو للبدء.' : 'Upload a CV or trigger any scenario.')}
                           </div>
-                          <div className="text-[10.5px] text-[#C2A56B]">
+                          <div className="text-[10.5px] text-[#D6BF8E]">
                             {lang === 'ar'
                               ? (health?.mode === 'live_ai' ? 'محرك AI حي · حتى 5 دورات' : 'محرك حتمي · حتى 5 دورات')
                               : (health?.mode === 'live_ai' ? 'Gemini Tool Loop · max 5' : 'Deterministic Engine · max 5')}
@@ -700,26 +700,26 @@ export default function App() {
                       </div>
 
                       {/* Lightweight Architectural Verification Pipeline Schematic */}
-                      <div className="pt-2 border-t border-[#C2A56B]/18">
+                      <div className="pt-2 border-t border-[#C7AD74]/18">
                         <ScanningSchematic lang={lang} mode={analyzing ? 'scanning' : 'idle'} />
                       </div>
 
-                      <div className="grid grid-cols-3 gap-2 pt-2.5 border-t border-[#C2A56B]/20">
+                      <div className="grid grid-cols-3 gap-2 pt-2.5 border-t border-[#C7AD74]/20">
                         <div>
-                          <div className="text-[10px] text-[#DDE5A0]/75 truncate">{t.metricsLabels.scams}</div>
-                          <div className="font-wordmark text-xl text-[#F3EFE6] font-semibold tabular-nums">
+                          <div className="text-[10px] text-[#D1D65D]/75 truncate">{t.metricsLabels.scams}</div>
+                          <div className="font-wordmark text-xl text-[#F2EEE5] font-semibold tabular-nums">
                             <AnimatedCounter value={m?.scamsBlocked || 0} />
                           </div>
                         </div>
                         <div>
-                          <div className="text-[10px] text-[#DDE5A0]/75 truncate">{t.metricsLabels.injections}</div>
+                          <div className="text-[10px] text-[#D1D65D]/75 truncate">{t.metricsLabels.injections}</div>
                           <div className="font-wordmark text-xl text-[#E8D5A8] font-semibold tabular-nums">
                             <AnimatedCounter value={m?.injectionsCaught || 0} />
                           </div>
                         </div>
                         <div>
-                          <div className="text-[10px] text-[#DDE5A0]/75 truncate">{t.metricsLabels.avgMs}</div>
-                          <div className="font-wordmark text-xl text-[#F3EFE6] font-semibold tabular-nums">
+                          <div className="text-[10px] text-[#D1D65D]/75 truncate">{t.metricsLabels.avgMs}</div>
+                          <div className="font-wordmark text-xl text-[#F2EEE5] font-semibold tabular-nums">
                             {m?.avgDurationMs ? <AnimatedCounter value={m.avgDurationMs} /> : <span dir="ltr" className="inline-block">—</span>}
                           </div>
                         </div>
@@ -740,7 +740,7 @@ export default function App() {
                     index="I"
                     title={t.quickScenarios}
                     right={
-                      <span className="text-[10.5px] text-[#5B2A4E] sk-pill-unknown px-2.5 py-0.5 rounded-sm shrink-0">
+                      <span className="text-[10.5px] text-[#E8D5E2] sk-pill-unknown px-2.5 py-0.5 rounded-sm shrink-0">
                         {t.demoLabel}
                       </span>
                     }
@@ -764,10 +764,10 @@ export default function App() {
                                   <Icon strokeWidth={1.35} className="w-4 h-4" />
                                 </span>
                                 <div className="text-start">
-                                  <span className={`font-wordmark text-sm block leading-none ${meta.dark ? 'text-[#C2A56B]' : 'text-[#9A7F4A]'}`}>
+                                  <span className={`font-wordmark text-sm block leading-none ${meta.dark ? 'text-[#D6BF8E]' : 'text-[#D6BF8E]'}`}>
                                     <span dir="ltr" className="inline-block">0{idx + 1}</span>
                                   </span>
-                                  <span className={`text-[11px] block mt-0.5 truncate max-w-[200px] ${meta.dark ? 'text-[#DDE5A0]/80' : 'text-[#5B2A4E]/80'}`}>
+                                  <span className={`text-[11px] block mt-0.5 truncate max-w-[200px] ${meta.dark ? 'text-[#D1D65D]/80' : 'text-[#F2EEE5]/74'}`}>
                                     {sc.company}
                                   </span>
                                 </div>
@@ -779,16 +779,16 @@ export default function App() {
                             </div>
 
                             <div>
-                              <h3 className={`font-editorial text-xl sm:text-2xl font-semibold leading-snug ${meta.dark ? 'text-[#F3EFE6]' : 'text-[#2E1A2B]'}`}>
+                              <h3 className="font-editorial text-xl sm:text-2xl font-semibold leading-snug text-[#F2EEE5]">
                                 {lang === 'ar' ? sc.labelAr : sc.labelEn}
                               </h3>
-                              <p className={`text-xs mt-1.5 leading-relaxed ${meta.dark ? 'text-[#F3EFE6]/78' : 'text-[#5B2A4E]/88'}`}>
+                              <p className={`text-xs mt-1.5 leading-relaxed ${meta.dark ? 'text-[#F2EEE5]/78' : 'text-[#F2EEE5]/82'}`}>
                                 {lang === 'ar' ? meta.descAr : meta.descEn}
                               </p>
                             </div>
                           </div>
 
-                          <div className={`pt-3 border-t flex items-center justify-between text-xs font-medium ${meta.dark ? 'border-[#C2A56B]/22 text-[#DDE5A0]' : 'border-[#2E1A2B]/10 text-[#5B2A4E]'}`}>
+                          <div className={`pt-3 border-t flex items-center justify-between text-xs font-medium ${meta.dark ? 'border-[#C7AD74]/22 text-[#D1D65D]' : 'border-[#F2EEE5]/12 text-[#E8D5E2]'}`}>
                             <span>{t.analyzeBtn}</span>
                             <ArrowUpRight strokeWidth={1.35} className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />
                           </div>
@@ -810,7 +810,7 @@ export default function App() {
                           onClick={fetchRecommendations}
                           className="sk-lux-btn-cream inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-medium cursor-pointer shrink-0"
                         >
-                          <RefreshCw strokeWidth={1.3} className={`w-3 h-3 text-[#5B2A4E] ${loadingRecs ? 'animate-spin' : ''}`} />
+                          <RefreshCw strokeWidth={1.3} className={`w-3 h-3 text-[#E8D5E2] ${loadingRecs ? 'animate-spin' : ''}`} />
                           <span>{loadingRecs ? t.loadingRecs : t.refreshRecs}</span>
                         </button>
                       ) : null
@@ -818,7 +818,7 @@ export default function App() {
                   />
 
                   <div className="sk-lux-card p-5 sm:p-7 space-y-5">
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#5B2A4E]/85">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#F2EEE5]/78">
                       <span>{t.recommendedSub}</span>
                       <div className="flex flex-wrap items-center gap-2">
                         {recsMeta.source && (
@@ -827,7 +827,7 @@ export default function App() {
                           </span>
                         )}
                         {recsMeta.keywords?.length > 0 && (
-                          <span className="font-mono text-[11px] text-[#9A7F4A]">{recsMeta.keywords.join(' · ')}</span>
+                          <span className="font-mono text-[11px] text-[#D6BF8E]">{recsMeta.keywords.join(' · ')}</span>
                         )}
                       </div>
                     </div>
@@ -836,10 +836,10 @@ export default function App() {
                       <div className="sk-lux-inset p-6 sm:p-7 space-y-5">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                           <div className="space-y-1">
-                            <p className="font-editorial text-xl font-semibold text-[#2E1A2B]">
+                            <p className="font-editorial text-xl font-semibold text-[#F2EEE5]">
                               {lang === 'ar' ? 'فعّلي منصة الرصد الذكية برفع سيرتك الذاتية' : 'Activate Your Personal Intelligence Feed'}
                             </p>
-                            <p className="text-xs text-[#5B2A4E] leading-relaxed max-w-xl">
+                            <p className="text-xs text-[#E8D5E2] leading-relaxed max-w-xl">
                               {t.noRecsYet}
                             </p>
                           </div>
@@ -860,28 +860,28 @@ export default function App() {
                           </div>
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-[#2E1A2B]/10">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-[#F2EEE5]/12">
                           {[
                             ['01', lang === 'ar' ? 'استخراج المهارات' : 'Extract Skills', lang === 'ar' ? 'تُقرأ السيرة في الذاكرة فقط دون تخزين الملف الخام.' : 'Parsed strictly in memory with zero raw file storage.'],
                             ['02', lang === 'ar' ? 'ترتيب الفرص الحية' : 'Rank Public Feeds', lang === 'ar' ? 'يستعلم الوكيل من مصادر Remotive وArbeitnow العامة.' : 'Queries live Remotive & Arbeitnow read-only APIs.'],
                             ['03', lang === 'ar' ? 'تحقق سلمي كامل' : 'Passive Verification', lang === 'ar' ? 'تبقى كل فرصة "غير موثّقة" حتى فحص DNS/RDAP الكامل.' : 'Every listing stays Unverified until DNS/RDAP runs.'],
                           ].map(([n, ttl, sub]) => (
                             <div key={n} className="sk-lux-tile p-3.5 space-y-1">
-                              <span dir="ltr" className="font-mono text-[10px] text-[#9A7F4A] block">{n}</span>
-                              <p className="text-xs font-semibold text-[#2E1A2B]">{ttl}</p>
-                              <p className="text-[11px] text-[#5B2A4E]/80 leading-relaxed">{sub}</p>
+                              <span dir="ltr" className="font-mono text-[10px] text-[#D6BF8E] block">{n}</span>
+                              <p className="text-xs font-semibold text-[#F2EEE5]">{ttl}</p>
+                              <p className="text-[11px] text-[#F2EEE5]/74 leading-relaxed">{sub}</p>
                             </div>
                           ))}
                         </div>
                       </div>
                     ) : loadingRecs ? (
                       <div className="space-y-4 py-1">
-                        <div className="flex items-center justify-between gap-2 text-xs text-[#5B2A4E]">
+                        <div className="flex items-center justify-between gap-2 text-xs text-[#E8D5E2]">
                           <span className="inline-flex items-center gap-2">
                             <Loader2 strokeWidth={1.35} className="w-4 h-4 animate-spin" />
                             {t.loadingRecs}
                           </span>
-                          <span className="text-[10.5px] font-mono text-[#9A7F4A]">
+                          <span className="text-[10.5px] font-mono text-[#D6BF8E]">
                             {(health?.monitoredSources || []).join(' · ')}
                           </span>
                         </div>
@@ -891,7 +891,7 @@ export default function App() {
                     ) : recsMeta.error ? (
                       <p className="text-xs sk-pill-high p-3.5 rounded-md">{recsMeta.error}</p>
                     ) : recs.length === 0 ? (
-                      <p className="sk-lux-inset text-xs text-[#5B2A4E] p-4">{t.noJobsFound}</p>
+                      <p className="sk-lux-inset text-xs text-[#E8D5E2] p-4">{t.noJobsFound}</p>
                     ) : (
                       <div className="space-y-4">
                         {/* Featured Top Match — Truthful Intelligence Feed Card */}
@@ -906,41 +906,41 @@ export default function App() {
                             >
                               <div className="md:col-span-8 space-y-2.5">
                                 <div className="flex flex-wrap items-center gap-2">
-                                  <span className="lux-micro text-[#5D6617] bg-[#FCF9F4]/85 border border-[#8B962A]/30 px-2.5 py-0.5 rounded-sm">
+                                  <span className="lux-micro text-[#D1D65D] bg-[#24101F]/75 border border-[#D1D65D]/40 px-2.5 py-0.5 rounded-sm">
                                     {lang === 'ar' ? 'أعلى مطابقة' : 'Top Match'}
                                   </span>
                                   <span className={`inline-flex items-center gap-1.5 text-[10.5px] font-semibold px-2.5 py-0.5 rounded-sm ${v.pillCls}`}>
                                     <VIcon strokeWidth={1.4} className="w-3 h-3 shrink-0" />
                                     {v.label}
                                   </span>
-                                  <span className="text-[10.5px] text-[#5B2A4E] font-medium">
+                                  <span className="text-[10.5px] text-[#E8D5E2] font-medium">
                                     {featuredRec.source || recsMeta.source || 'Public API'}
                                   </span>
                                 </div>
-                                <h3 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#2E1A2B] leading-snug">
+                                <h3 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#F2EEE5] leading-snug">
                                   {featuredRec.title}
                                 </h3>
-                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#5B2A4E]">
-                                  <span className="font-medium text-[#2E1A2B]">{featuredRec.company}</span>
+                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#E8D5E2]">
+                                  <span className="font-medium text-[#F2EEE5]">{featuredRec.company}</span>
                                   <span>·</span>
                                   <span>{featuredRec.location}</span>
                                   {ts && (
                                     <>
                                       <span>·</span>
-                                      <span dir="ltr" className="inline-flex items-center gap-1 font-mono text-[10.5px] text-[#9A7F4A]">
+                                      <span dir="ltr" className="inline-flex items-center gap-1 font-mono text-[10.5px] text-[#D6BF8E]">
                                         <Clock strokeWidth={1.3} className="w-3 h-3" />
                                         {ts}
                                       </span>
                                     </>
                                   )}
                                 </div>
-                                <p className="text-xs text-[#2E1A2B]/82 bg-[#FCF9F4]/65 border border-[#2E1A2B]/8 rounded-sm px-3 py-2 leading-relaxed">
-                                  <strong className="text-[#5B2A4E] font-semibold">{v.riskLabel}:</strong> {v.finding}
+                                <p className="text-xs text-[#F2EEE5]/85 bg-[#24101F]/58 border border-[#F2EEE5]/10 rounded-sm px-3 py-2 leading-relaxed">
+                                  <strong className="text-[#E8D5E2] font-semibold">{v.riskLabel}:</strong> {v.finding}
                                 </p>
                                 {featuredRec.matchedSkills?.length > 0 && (
                                   <div className="flex flex-wrap gap-1.5 pt-0.5">
                                     {featuredRec.matchedSkills.slice(0, 5).map((s) => (
-                                      <span key={s} className="text-[11px] font-medium px-2 py-0.5 rounded-sm bg-[#FCF9F4]/80 border border-[#8B962A]/30 text-[#2E1A2B]">
+                                      <span key={s} className="text-[11px] font-medium px-2 py-0.5 rounded-sm bg-[#24101F]/65 border border-[#D1D65D]/34 text-[#F2EEE5]">
                                         {s}
                                       </span>
                                     ))}
@@ -948,17 +948,17 @@ export default function App() {
                                 )}
                               </div>
 
-                              <div className="md:col-span-4 flex flex-col md:items-end gap-3 md:border-s md:border-[#2E1A2B]/10 md:ps-6">
+                              <div className="md:col-span-4 flex flex-col md:items-end gap-3 md:border-s md:border-[#F2EEE5]/12 md:ps-6">
                                 <div className="flex items-baseline gap-1.5" dir="ltr">
-                                  <span className="font-wordmark text-5xl font-semibold text-[#2E1A2B] leading-none tabular-nums">
+                                  <span className="font-wordmark text-5xl font-semibold text-[#F2EEE5] leading-none tabular-nums">
                                     <AnimatedCounter value={featuredRec.matchScore} />
                                   </span>
-                                  <span className="text-sm font-medium text-[#5D6617]">%</span>
+                                  <span className="text-sm font-medium text-[#D1D65D]">%</span>
                                 </div>
-                                <div className="w-full max-w-[180px] h-1.5 rounded-sm bg-[#2E1A2B]/12 overflow-hidden">
+                                <div className="w-full max-w-[180px] h-1.5 rounded-sm bg-[#24101F]/80 overflow-hidden">
                                   <div
                                     style={{ width: `${Math.min(100, featuredRec.matchScore)}%` }}
-                                    className="h-full bg-gradient-to-r from-[#8B962A] to-[#B9C44A] transition-all duration-700"
+                                    className="h-full bg-gradient-to-r from-[#BAC045] to-[#D1D65D] transition-all duration-700"
                                   />
                                 </div>
                                 <button
@@ -967,7 +967,7 @@ export default function App() {
                                   className="sk-lux-btn-plum w-full md:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs font-medium cursor-pointer"
                                 >
                                   <span>{t.analyzeBtn}</span>
-                                  <ArrowUpRight strokeWidth={1.35} className="w-3.5 h-3.5 text-[#DDE5A0] rtl:-scale-x-100" />
+                                  <ArrowUpRight strokeWidth={1.35} className="w-3.5 h-3.5 text-[#D1D65D] rtl:-scale-x-100" />
                                 </button>
                               </div>
                             </article>
@@ -993,27 +993,27 @@ export default function App() {
                                         <VIcon strokeWidth={1.4} className="w-3 h-3 shrink-0" />
                                         {v.label}
                                       </span>
-                                      <span dir="ltr" className="font-wordmark text-xl font-semibold text-[#2E1A2B] tabular-nums">
+                                      <span dir="ltr" className="font-wordmark text-xl font-semibold text-[#F2EEE5] tabular-nums">
                                         {job.matchScore}%
                                       </span>
                                     </div>
                                     <div>
-                                      <h3 className="font-editorial text-xl font-semibold text-[#2E1A2B] leading-snug line-clamp-2">
+                                      <h3 className="font-editorial text-xl font-semibold text-[#F2EEE5] leading-snug line-clamp-2">
                                         {job.title}
                                       </h3>
-                                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[#5B2A4E] mt-1">
-                                        <span className="font-medium text-[#2E1A2B]">{job.company}</span>
+                                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[#E8D5E2] mt-1">
+                                        <span className="font-medium text-[#F2EEE5]">{job.company}</span>
                                         <span>·</span>
                                         <span>{job.source || recsMeta.source || 'Public API'}</span>
                                         {ts && (
                                           <>
                                             <span>·</span>
-                                            <span dir="ltr" className="font-mono text-[10px] text-[#9A7F4A]">{ts}</span>
+                                            <span dir="ltr" className="font-mono text-[10px] text-[#D6BF8E]">{ts}</span>
                                           </>
                                         )}
                                       </div>
                                     </div>
-                                    <p className="text-[11px] text-[#2E1A2B]/80 bg-[#FCF9F4]/60 border border-[#2E1A2B]/8 rounded-sm px-2.5 py-1.5 leading-relaxed">
+                                    <p className="text-[11px] text-[#F2EEE5]/80 bg-[#24101F]/55 border border-[#F2EEE5]/10 rounded-sm px-2.5 py-1.5 leading-relaxed">
                                       {v.finding}
                                     </p>
                                     {job.matchedSkills?.length > 0 && (
@@ -1033,7 +1033,7 @@ export default function App() {
                                       className="sk-lux-btn-cream flex-1 inline-flex items-center justify-center gap-2 py-2 text-xs font-medium cursor-pointer"
                                     >
                                       <span>{t.analyzeBtn}</span>
-                                      <ArrowUpRight strokeWidth={1.35} className="w-3.5 h-3.5 text-[#5B2A4E] rtl:-scale-x-100" />
+                                      <ArrowUpRight strokeWidth={1.35} className="w-3.5 h-3.5 text-[#E8D5E2] rtl:-scale-x-100" />
                                     </button>
                                     {job.url && /^https?:\/\//i.test(job.url) && (
                                       <a
@@ -1041,7 +1041,7 @@ export default function App() {
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         title={lang === 'ar' ? 'فتح المصدر الأصلي' : 'Open original listing'}
-                                        className="sk-lux-btn-cream p-2 inline-flex items-center justify-center text-[#5B2A4E]"
+                                        className="sk-lux-btn-cream p-2 inline-flex items-center justify-center text-[#E8D5E2]"
                                       >
                                         <ExternalLink strokeWidth={1.3} className="w-3.5 h-3.5" />
                                       </a>
@@ -1070,19 +1070,19 @@ export default function App() {
                 <div className="lg:col-span-5 sk-lux-card p-6 flex flex-col gap-4">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="lux-micro text-[#5B2A4E]">{t.searchTitle}</p>
-                      <p className="text-xs text-[#5B2A4E]/80 mt-1">
+                      <p className="lux-micro text-[#E8D5E2]">{t.searchTitle}</p>
+                      <p className="text-xs text-[#F2EEE5]/74 mt-1">
                         {jobsSource || (lang === 'ar' ? 'استعلام مباشر من منصات الوظائف عن بُعد العامة.' : 'Query live public remote career feeds directly.')}
                       </p>
                     </div>
-                    <span dir="ltr" className="text-[10px] font-mono text-[#9A7F4A] shrink-0">
+                    <span dir="ltr" className="text-[10px] font-mono text-[#D6BF8E] shrink-0">
                       {(health?.monitoredSourcesCount ?? 2)} APIs
                     </span>
                   </div>
 
                   <form onSubmit={handleSearchJobs} className="flex gap-2">
                     <div className="relative flex-1">
-                      <Search strokeWidth={1.3} className="w-3.5 h-3.5 text-[#5B2A4E]/70 absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <Search strokeWidth={1.3} className="w-3.5 h-3.5 text-[#F2EEE5]/64 absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
                         type="text"
                         value={searchQuery}
@@ -1102,7 +1102,7 @@ export default function App() {
 
                   {/* Quick editorial term chips */}
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-[10.5px] text-[#9A7F4A] me-1">
+                    <span className="text-[10.5px] text-[#D6BF8E] me-1">
                       {lang === 'ar' ? 'اقتراح:' : 'Quick:'}
                     </span>
                     {QUICK_SEARCH_TERMS.map((term) => (
@@ -1135,8 +1135,8 @@ export default function App() {
                           <div key={job.id} className={`${v.cardCls} rounded-md p-3.5 space-y-2`}>
                             <div className="flex items-start justify-between gap-3">
                               <div className="min-w-0">
-                                <h3 className="text-sm font-semibold text-[#2E1A2B] truncate">{job.title}</h3>
-                                <p className="text-[11px] text-[#5B2A4E] truncate mt-0.5">
+                                <h3 className="text-sm font-semibold text-[#F2EEE5] truncate">{job.title}</h3>
+                                <p className="text-[11px] text-[#E8D5E2] truncate mt-0.5">
                                   {job.company} · {job.source || jobsSource}
                                   {ts ? ` · ${ts}` : ''}
                                 </p>
@@ -1154,29 +1154,29 @@ export default function App() {
                                 <span className={v.pearl} />
                                 {v.label}
                               </span>
-                              <span className="text-[#5B2A4E]/80 truncate">{v.riskLabel}</span>
+                              <span className="text-[#F2EEE5]/74 truncate">{v.riskLabel}</span>
                             </div>
                           </div>
                         );
                       })}
                     </div>
                   ) : !searching && jobsSource && !jobsError ? (
-                    <p className="sk-lux-inset text-xs text-[#5B2A4E] p-4 flex-1 flex items-center justify-center text-center">
+                    <p className="sk-lux-inset text-xs text-[#E8D5E2] p-4 flex-1 flex items-center justify-center text-center">
                       {t.noJobsFound}
                     </p>
                   ) : !searching ? (
                     <div className="sk-lux-inset p-5 flex-1 flex flex-col justify-center gap-3 text-center">
-                      <p className="font-editorial text-lg text-[#2E1A2B]">
+                      <p className="font-editorial text-lg text-[#F2EEE5]">
                         {lang === 'ar' ? 'استعلام مباشر من المصادر العامة' : 'Query Public Remote Sources'}
                       </p>
-                      <p className="text-[11.5px] text-[#5B2A4E]/80 leading-relaxed">
+                      <p className="text-[11.5px] text-[#F2EEE5]/74 leading-relaxed">
                         {lang === 'ar'
                           ? 'ابحثي بمهارة محددة أو اضغطي أحد الاقتراحات أعلاه. تبقى كل نتيجة غير موثّقة حتى تشغيل فحص DNS/RDAP الكامل.'
                           : 'Enter a role keyword or tap a quick filter. Every result remains Unverified until passive DNS/RDAP verification runs.'}
                       </p>
                       <div className="flex flex-wrap justify-center gap-1.5 pt-1">
                         {(health?.monitoredSources?.length ? health.monitoredSources : ['Remotive API', 'Arbeitnow API']).map((src) => (
-                          <span key={src} className="text-[10px] font-mono px-2 py-0.5 rounded-sm bg-[#FCF9F4] border border-[#C2A56B]/35 text-[#5B2A4E]">
+                          <span key={src} className="text-[10px] font-mono px-2 py-0.5 rounded-sm bg-[#35162F] border border-[#C7AD74]/35 text-[#E8D5E2]">
                             {src}
                           </span>
                         ))}
@@ -1195,14 +1195,14 @@ export default function App() {
                 >
                   <div className="space-y-4">
                     <div className="flex items-center justify-between gap-2">
-                      <p className="lux-micro text-[#5B2A4E]">{t.pasteTitle}</p>
-                      <span className="text-[10.5px] font-mono text-[#9A7F4A]">
+                      <p className="lux-micro text-[#E8D5E2]">{t.pasteTitle}</p>
+                      <span className="text-[10.5px] font-mono text-[#D6BF8E]">
                         {lang === 'ar' ? 'فحص قراءة فقط' : 'READ-ONLY'}
                       </span>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                       <div>
-                        <label className="block text-[11px] font-medium text-[#5B2A4E] mb-1">{t.companyLabel}</label>
+                        <label className="block text-[11px] font-medium text-[#E8D5E2] mb-1">{t.companyLabel}</label>
                         <input
                           value={manual.company}
                           onChange={(e) => setManual({ ...manual, company: e.target.value })}
@@ -1210,7 +1210,7 @@ export default function App() {
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] font-medium text-[#5B2A4E] mb-1">{t.roleLabel}</label>
+                        <label className="block text-[11px] font-medium text-[#E8D5E2] mb-1">{t.roleLabel}</label>
                         <input
                           value={manual.title}
                           onChange={(e) => setManual({ ...manual, title: e.target.value })}
@@ -1218,7 +1218,7 @@ export default function App() {
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] font-medium text-[#5B2A4E] mb-1">{t.urlLabel}</label>
+                        <label className="block text-[11px] font-medium text-[#E8D5E2] mb-1">{t.urlLabel}</label>
                         <input
                           dir="ltr"
                           value={manual.url}
@@ -1228,7 +1228,7 @@ export default function App() {
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] font-medium text-[#5B2A4E] mb-1">{t.emailLabel}</label>
+                        <label className="block text-[11px] font-medium text-[#E8D5E2] mb-1">{t.emailLabel}</label>
                         <input
                           dir="ltr"
                           value={manual.contactEmail}
@@ -1239,7 +1239,7 @@ export default function App() {
                       </div>
                     </div>
                     <div>
-                      <label className="block text-[11px] font-medium text-[#5B2A4E] mb-1">{t.descLabel}</label>
+                      <label className="block text-[11px] font-medium text-[#E8D5E2] mb-1">{t.descLabel}</label>
                       <textarea
                         required
                         rows={4}
@@ -1270,9 +1270,9 @@ export default function App() {
             <section className="lg:col-span-8 sk-lux-card p-6 sm:p-8 space-y-5">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                  <p className="lux-micro text-[#9A7F4A]">{t.nav.profile}</p>
-                  <h1 className="font-editorial text-3xl font-semibold text-[#2E1A2B] mt-1">{t.profileTitle}</h1>
-                  <p className="text-xs text-[#5B2A4E]/80 mt-1">{t.profileSub}</p>
+                  <p className="lux-micro text-[#D6BF8E]">{t.nav.profile}</p>
+                  <h1 className="font-editorial text-3xl font-semibold text-[#F2EEE5] mt-1">{t.profileTitle}</h1>
+                  <p className="text-xs text-[#F2EEE5]/74 mt-1">{t.profileSub}</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <label className="sk-lux-btn-matcha inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold cursor-pointer">
@@ -1299,7 +1299,7 @@ export default function App() {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div>
-                  <label className="block text-[11px] font-medium text-[#5B2A4E] mb-1">{t.targetRole}</label>
+                  <label className="block text-[11px] font-medium text-[#E8D5E2] mb-1">{t.targetRole}</label>
                   <input
                     value={preferences.targetRole}
                     onChange={(e) => setPreferences({ ...preferences, targetRole: e.target.value })}
@@ -1307,7 +1307,7 @@ export default function App() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-[#5B2A4E] mb-1">{t.prefLocation}</label>
+                  <label className="block text-[11px] font-medium text-[#E8D5E2] mb-1">{t.prefLocation}</label>
                   <input
                     value={preferences.location}
                     onChange={(e) => setPreferences({ ...preferences, location: e.target.value })}
@@ -1315,7 +1315,7 @@ export default function App() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-[#5B2A4E] mb-1">{t.minSalary}</label>
+                  <label className="block text-[11px] font-medium text-[#E8D5E2] mb-1">{t.minSalary}</label>
                   <input
                     value={preferences.minSalary}
                     onChange={(e) => setPreferences({ ...preferences, minSalary: e.target.value })}
@@ -1325,18 +1325,18 @@ export default function App() {
                 </div>
               </div>
 
-              <label className="inline-flex items-center gap-2 text-xs text-[#2E1A2B] cursor-pointer">
+              <label className="inline-flex items-center gap-2 text-xs text-[#F2EEE5] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={preferences.remoteOnly}
                   onChange={(e) => setPreferences({ ...preferences, remoteOnly: e.target.checked })}
-                  className="accent-[#5B2A4E]"
+                  className="accent-[#D1D65D]"
                 />
                 <span>{t.remoteOnly}</span>
               </label>
 
               <div>
-                <label className="block text-[11px] font-medium text-[#5B2A4E] mb-1.5">{t.cvLabel}</label>
+                <label className="block text-[11px] font-medium text-[#E8D5E2] mb-1.5">{t.cvLabel}</label>
                 <textarea
                   rows={10}
                   value={cvText}
@@ -1365,9 +1365,9 @@ export default function App() {
                 <Lock strokeWidth={1.35} className="w-4 h-4" />
                 <span className="lux-micro">{lang === 'ar' ? 'ضمانات الخصوصية' : 'Privacy Charter'}</span>
               </div>
-              <p className="text-xs text-[#F3EFE6]/85 leading-relaxed">{t.privacyNote}</p>
-              <hr className="border-[#C2A56B]/22" />
-              <ul className="space-y-2.5 text-xs text-[#DDE5A0]/90">
+              <p className="text-xs text-[#F2EEE5]/85 leading-relaxed">{t.privacyNote}</p>
+              <hr className="border-[#C7AD74]/22" />
+              <ul className="space-y-2.5 text-xs text-[#D1D65D]/90">
                 <li className="flex items-start gap-2">
                   <span className="sk-pearl sk-pearl-gold mt-1.5" />
                   <span>{lang === 'ar' ? 'تُقرأ ملفات PDF داخل الذاكرة فقط دون تخزين الملف الخام.' : 'PDF files are parsed strictly in memory without raw file retention.'}</span>
@@ -1390,24 +1390,24 @@ export default function App() {
           <section className="sk-lux-card p-6 sm:p-8 space-y-5 animate-editorial-in">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <p className="lux-micro text-[#9A7F4A]">{t.nav.tracker}</p>
-                <h1 className="font-editorial text-3xl font-semibold text-[#2E1A2B] mt-1">{t.trackerTitle}</h1>
-                <p className="text-xs text-[#5B2A4E]/80 mt-1">{t.trackerSub}</p>
+                <p className="lux-micro text-[#D6BF8E]">{t.nav.tracker}</p>
+                <h1 className="font-editorial text-3xl font-semibold text-[#F2EEE5] mt-1">{t.trackerTitle}</h1>
+                <p className="text-xs text-[#F2EEE5]/74 mt-1">{t.trackerSub}</p>
               </div>
-              <span dir="ltr" className="font-wordmark text-2xl text-[#5B2A4E] tabular-nums">
+              <span dir="ltr" className="font-wordmark text-2xl text-[#E8D5E2] tabular-nums">
                 {applications.length} {lang === 'ar' ? 'سجلات' : 'entries'}
               </span>
             </div>
             <hr className="sk-groove" />
             {applications.length === 0 ? (
-              <div className="sk-lux-inset p-10 text-center text-xs text-[#5B2A4E]">
+              <div className="sk-lux-inset p-10 text-center text-xs text-[#E8D5E2]">
                 {t.emptyTracker}
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-[#C2A56B]/35 text-[#5B2A4E]">
+                    <tr className="border-b border-[#C7AD74]/35 text-[#E8D5E2]">
                       {t.trackerCols.map((col) => (
                         <th key={col} className="py-3 px-2 text-start lux-micro font-semibold">{col}</th>
                       ))}
@@ -1415,10 +1415,10 @@ export default function App() {
                   </thead>
                   <tbody className="divide-y divide-[#2E1A2B]/8">
                     {applications.map((appItem) => (
-                      <tr key={appItem.id} className="hover:bg-[#FCF9F4]/60 transition">
+                      <tr key={appItem.id} className="hover:bg-[#24101F]/45 transition">
                         <td className="py-3.5 px-2">
-                          <div className="font-semibold text-[#2E1A2B]">{appItem.title}</div>
-                          <div className="text-xs text-[#5B2A4E]">{appItem.company}</div>
+                          <div className="font-semibold text-[#F2EEE5]">{appItem.title}</div>
+                          <div className="text-xs text-[#E8D5E2]">{appItem.company}</div>
                         </td>
                         <td className="py-3.5 px-2">
                           <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-sm text-[11px] font-medium ${RISK_PILL[appItem.riskLevel] || RISK_PILL.INSUFFICIENT_EVIDENCE}`}>
@@ -1426,7 +1426,7 @@ export default function App() {
                             {t.riskLevels[appItem.riskLevel]}
                           </span>
                         </td>
-                        <td className="py-3.5 px-2 font-wordmark text-lg text-[#2E1A2B] tabular-nums">
+                        <td className="py-3.5 px-2 font-wordmark text-lg text-[#F2EEE5] tabular-nums">
                           <span dir="ltr" className="inline-block">
                             {appItem.matchScore !== null && appItem.matchScore !== undefined ? `${appItem.matchScore}%` : '—'}
                           </span>
@@ -1455,12 +1455,12 @@ export default function App() {
         {tab === 'trace' && (
           <div className="space-y-7 animate-editorial-in">
             <section className="sk-lux-hero p-6 sm:p-8">
-              <p className="lux-micro text-[#C2A56B]">{t.nav.trace}</p>
-              <h1 className="font-editorial text-3xl sm:text-4xl font-semibold text-[#F3EFE6] mt-1">{t.traceTitle}</h1>
-              <p className="text-xs text-[#DDE5A0]/82 mt-1.5 max-w-2xl">{t.traceSub}</p>
+              <p className="lux-micro text-[#D6BF8E]">{t.nav.trace}</p>
+              <h1 className="font-editorial text-3xl sm:text-4xl font-semibold text-[#F2EEE5] mt-1">{t.traceTitle}</h1>
+              <p className="text-xs text-[#D1D65D]/82 mt-1.5 max-w-2xl">{t.traceSub}</p>
 
               {metricsData.metrics && (
-                <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 mt-6 pt-5 border-t border-[#C2A56B]/22">
+                <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 mt-6 pt-5 border-t border-[#C7AD74]/22">
                   {[
                     [t.metricsLabels.runs, metricsData.metrics.totalRuns],
                     [t.metricsLabels.scams, metricsData.metrics.scamsBlocked],
@@ -1472,7 +1472,7 @@ export default function App() {
                   ].map(([lbl, val]) => (
                     <div key={lbl} className="sk-lux-glass-plum p-3">
                       <div className="text-[10.5px] text-[#E8D5A8]/82 truncate">{lbl}</div>
-                      <div className="font-wordmark text-2xl font-medium text-[#F3EFE6] mt-0.5 tabular-nums">
+                      <div className="font-wordmark text-2xl font-medium text-[#F2EEE5] mt-0.5 tabular-nums">
                         <span dir="ltr" className="inline-block">{val}</span>
                       </div>
                     </div>
@@ -1491,10 +1491,10 @@ export default function App() {
                 {t.safeguards.map(([title, desc], idx) => (
                   <div key={title} className="sk-lux-tile p-4 border-t-2 border-t-[#C2A56B]/65">
                     <div className="flex items-center justify-between gap-2 mb-1.5">
-                      <span className="text-xs font-semibold text-[#2E1A2B]">{title}</span>
-                      <span dir="ltr" className="font-mono text-[10px] text-[#9A7F4A]">0{idx + 1}</span>
+                      <span className="text-xs font-semibold text-[#F2EEE5]">{title}</span>
+                      <span dir="ltr" className="font-mono text-[10px] text-[#D6BF8E]">0{idx + 1}</span>
                     </div>
-                    <div className="text-xs text-[#5B2A4E]/88 leading-relaxed">{desc}</div>
+                    <div className="text-xs text-[#F2EEE5]/82 leading-relaxed">{desc}</div>
                   </div>
                 ))}
               </div>
@@ -1507,7 +1507,7 @@ export default function App() {
                 title={lang === 'ar' ? 'التسلسل الزمني لتنفيذ الأدوات' : 'Tool Execution Timeline'}
               />
               {metricsData.traces.length === 0 ? (
-                <p className="sk-lux-inset text-xs text-[#5B2A4E] text-center py-8">{t.emptyTrace}</p>
+                <p className="sk-lux-inset text-xs text-[#E8D5E2] text-center py-8">{t.emptyTrace}</p>
               ) : (
                 metricsData.traces.map((tr) => (
                   <div key={tr.runId} className="sk-lux-tile p-5 space-y-3">
@@ -1517,19 +1517,19 @@ export default function App() {
                           <span className={RISK_PEARL[tr.riskLevel] || RISK_PEARL.INSUFFICIENT_EVIDENCE} />
                           {t.riskLevels[tr.riskLevel]}
                         </span>
-                        <span className="font-editorial text-lg font-semibold text-[#2E1A2B]">{tr.title}</span>
-                        <span className="text-xs text-[#5B2A4E]">— {tr.company}</span>
+                        <span className="font-editorial text-lg font-semibold text-[#F2EEE5]">{tr.title}</span>
+                        <span className="text-xs text-[#E8D5E2]">— {tr.company}</span>
                       </div>
-                      <span dir="ltr" className="text-[11px] font-mono text-[#9A7F4A]">
+                      <span dir="ltr" className="text-[11px] font-mono text-[#D6BF8E]">
                         {tr.executionMeta.turnsUsed}/{tr.executionMeta.maxTurns} turns · {tr.executionMeta.durationMs}ms · {tr.executionMeta.mode}
                       </span>
                     </div>
-                    <div className="space-y-1.5 border-s border-[#C2A56B]/45 ps-4 ms-1">
+                    <div className="space-y-1.5 border-s border-[#C7AD74]/42 ps-4 ms-1">
                       {tr.trace.map((step) => (
                         <div key={step.turn} className="sk-lux-inset flex items-start gap-2.5 text-xs p-2.5">
-                          <span dir="ltr" className="font-mono font-semibold text-[#9A7F4A] shrink-0">0{step.turn}</span>
-                          <code className="font-semibold text-[#2E1A2B] shrink-0">{step.tool}</code>
-                          <span className="text-[#5B2A4E]">{step.summary}</span>
+                          <span dir="ltr" className="font-mono font-semibold text-[#D6BF8E] shrink-0">0{step.turn}</span>
+                          <code className="font-semibold text-[#F2EEE5] shrink-0">{step.tool}</code>
+                          <span className="text-[#E8D5E2]">{step.summary}</span>
                         </div>
                       ))}
                     </div>
@@ -1541,10 +1541,10 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-[#C2A56B]/28 bg-[#EDE6D7] py-6 px-4 sm:px-6 mt-8">
+      <footer className="border-t border-[#C7AD74]/26 bg-[#24101F] py-6 px-4 sm:px-6 mt-8">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
           <Wordmark size="text-xl" />
-          <p className="text-[11px] text-[#5B2A4E]">{t.honestBadge}</p>
+          <p className="text-[11px] text-[#E8D5E2]">{t.honestBadge}</p>
         </div>
       </footer>
     </div>

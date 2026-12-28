@@ -91,10 +91,10 @@ export function HeroPostureRing({ metrics, lang }) {
         </defs>
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-        <span dir="ltr" className="font-wordmark text-2xl font-semibold text-[#F3EFE6] leading-none tabular-nums">
+        <span dir="ltr" className="font-wordmark text-2xl font-semibold text-[#F2EEE5] leading-none tabular-nums">
           {total}
         </span>
-        <span className="text-[9.5px] uppercase tracking-[0.12em] text-[#DDE5A0]/80 mt-1">
+        <span className="text-[9.5px] uppercase tracking-[0.12em] text-[#D1D65D]/80 mt-1">
           {lang === 'ar' ? (total === 1 ? 'فحص' : 'فحوصات') : (total === 1 ? 'Run' : 'Runs')}
         </span>
         {injections > 0 && (
@@ -124,10 +124,10 @@ export function DialGauge({
   const dash = (clamped / 100) * c;
 
   const strokes = {
-    matcha: dark ? '#DDE5A0' : '#8B962A',
+    matcha: '#D1D65D',
     gold: '#C2A56B',
-    wine: dark ? '#E28AA7' : '#6E1F3A',
-    plum: dark ? '#D4A8C7' : '#5B2A4E',
+    wine: '#DF7B9A',
+    plum: '#C7AD74',
   };
 
   return (
@@ -139,7 +139,7 @@ export function DialGauge({
             cy="46"
             r={r}
             fill="none"
-            stroke={dark ? 'rgba(243,239,230,0.14)' : 'rgba(46,26,43,0.10)'}
+            stroke={'rgba(242,238,229,0.14)'}
             strokeWidth="5.5"
           />
           <circle
@@ -158,20 +158,20 @@ export function DialGauge({
           <span
             dir="ltr"
             className={`font-wordmark text-2xl font-semibold leading-none tabular-nums ${
-              dark ? 'text-[#F3EFE6]' : 'text-[#2E1A2B]'
+              'text-[#F2EEE5]'
             }`}
           >
             {clamped}
           </span>
-          <span className={`text-[9px] uppercase tracking-[0.12em] mt-0.5 ${dark ? 'text-[#DDE5A0]/75' : 'text-[#5B2A4E]/75'}`}>
+          <span className={`text-[9px] uppercase tracking-[0.12em] mt-0.5 ${dark ? 'text-[#D1D65D]/75' : 'text-[#F2EEE5]/68'}`}>
             /100
           </span>
         </div>
       </div>
       <div className="min-w-0">
-        <p className={`lux-micro ${dark ? 'text-[#DDE5A0]' : 'text-[#5B2A4E]'}`}>{label}</p>
+        <p className={`lux-micro ${dark ? 'text-[#D1D65D]' : 'text-[#E8D5E2]'}`}>{label}</p>
         {sublabel && (
-          <p className={`text-xs mt-1 leading-snug ${dark ? 'text-[#F3EFE6]/78' : 'text-[#5B2A4E]/80'}`}>
+          <p className={`text-xs mt-1 leading-snug ${dark ? 'text-[#F2EEE5]/78' : 'text-[#F2EEE5]/74'}`}>
             {sublabel}
           </p>
         )}
@@ -186,15 +186,15 @@ export function DialGauge({
 export function RiskBreakdownBar({ signals, totalScore, lang }) {
   if (!signals || signals.length === 0) return null;
   const totalWeight = signals.reduce((s, x) => s + (Number(x.weight) || 10), 0) || 1;
-  const palette = ['#6E1F3A', '#8D3050', '#5B2A4E', '#9A7F4A', '#B59454'];
+  const palette = ['#DF7B9A', '#8D3050', '#5B2A4E', '#9A7F4A', '#B59454'];
 
   return (
     <div className="space-y-2">
-      <div className="flex items-center justify-between text-[11px] text-[#5B2A4E]">
+      <div className="flex items-center justify-between text-[11px] text-[#E8D5E2]">
         <span>{lang === 'ar' ? 'توزيع أوزان المؤشرات' : 'Weighted Signal Contribution'}</span>
-        <span dir="ltr" className="font-mono font-semibold text-[#6E1F3A]">{totalScore}/100</span>
+        <span dir="ltr" className="font-mono font-semibold text-[#F5A8C0]">{totalScore}/100</span>
       </div>
-      <div className="h-2.5 w-full rounded-sm overflow-hidden flex bg-[#E3DBCA] border border-[#2E1A2B]/10 shadow-inner">
+      <div className="h-2.5 w-full rounded-sm overflow-hidden flex bg-[#24101F] border border-[#F2EEE5]/12 shadow-inner">
         {signals.map((sig, i) => {
           const pct = Math.max(((Number(sig.weight) || 10) / totalWeight) * 100, 8);
           return (
@@ -205,7 +205,7 @@ export function RiskBreakdownBar({ signals, totalScore, lang }) {
                 width: `${pct}%`,
                 backgroundColor: palette[i % palette.length],
               }}
-              className="h-full border-e border-[#F3EFE6]/60 last:border-0 transition-all duration-500"
+              className="h-full border-e border-[#24101F]/70 last:border-0 transition-all duration-500"
             />
           );
         })}
@@ -224,9 +224,9 @@ export function TelemetryOverviewChart({ metrics, traces, lang }) {
   const safe = Math.max(0, total - blocked - insufficient);
 
   const dist = [
-    { label: lang === 'ar' ? 'مخاطر منخفضة' : 'Low Risk', value: safe, color: '#8B962A', chip: 'sk-pill-low' },
+    { label: lang === 'ar' ? 'مخاطر منخفضة' : 'Low Risk', value: safe, color: '#D1D65D', chip: 'sk-pill-low' },
     { label: lang === 'ar' ? 'أدلة غير كافية' : 'Insufficient', value: insufficient, color: '#C2A56B', chip: 'sk-pill-medium' },
-    { label: lang === 'ar' ? 'عالية / محظورة' : 'Blocked / High', value: blocked, color: '#6E1F3A', chip: 'sk-pill-high' },
+    { label: lang === 'ar' ? 'عالية / محظورة' : 'Blocked / High', value: blocked, color: '#DF7B9A', chip: 'sk-pill-high' },
   ];
 
   const recentTraces = (traces || []).slice(0, 12).reverse();
@@ -237,17 +237,17 @@ export function TelemetryOverviewChart({ metrics, traces, lang }) {
       {/* Stacked risk distribution */}
       <div className="lg:col-span-6 sk-lux-tile p-5 space-y-4">
         <div className="flex items-center justify-between gap-2">
-          <p className="lux-micro text-[#5B2A4E]">
+          <p className="lux-micro text-[#E8D5E2]">
             {lang === 'ar' ? 'توزيع نتائج الفحص' : 'Verification Outcome Mix'}
           </p>
-          <span className="text-[11px] font-mono text-[#5B2A4E]/80">
+          <span className="text-[11px] font-mono text-[#F2EEE5]/74">
             {lang === 'ar' ? `${total} إجمالي` : `${total} total`}
           </span>
         </div>
 
-        <div className="h-3.5 w-full rounded-sm overflow-hidden flex bg-[#E3DBCA] border border-[#2E1A2B]/10 shadow-inner">
+        <div className="h-3.5 w-full rounded-sm overflow-hidden flex bg-[#24101F] border border-[#F2EEE5]/12 shadow-inner">
           {total === 0 ? (
-            <div className="h-full w-full bg-[repeating-linear-gradient(45deg,transparent,transparent_6px,rgba(46,26,43,0.05)_6px,rgba(46,26,43,0.05)_12px)]" />
+            <div className="h-full w-full bg-[repeating-linear-gradient(45deg,transparent,transparent_6px,rgba(242,238,229,0.06)_6px,rgba(242,238,229,0.06)_12px)]" />
           ) : (
             dist.map((d) =>
               d.value > 0 ? (
@@ -255,7 +255,7 @@ export function TelemetryOverviewChart({ metrics, traces, lang }) {
                   key={d.label}
                   style={{ width: `${(d.value / total) * 100}%`, backgroundColor: d.color }}
                   title={`${d.label}: ${d.value}`}
-                  className="h-full border-e border-[#FCF9F4]/60 last:border-0 transition-all duration-500"
+                  className="h-full border-e border-[#24101F]/70 last:border-0 transition-all duration-500"
                 />
               ) : null
             )
@@ -265,15 +265,15 @@ export function TelemetryOverviewChart({ metrics, traces, lang }) {
         <div className="grid grid-cols-3 gap-2.5 pt-1">
           {dist.map((d) => (
             <div key={d.label} className="sk-lux-inset p-2.5">
-              <div className="flex items-center gap-1.5 text-[10.5px] text-[#5B2A4E]">
+              <div className="flex items-center gap-1.5 text-[10.5px] text-[#E8D5E2]">
                 <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: d.color }} />
                 <span className="truncate">{d.label}</span>
               </div>
               <div className="flex items-baseline gap-1.5 mt-1">
-                <span dir="ltr" className="font-wordmark text-xl font-semibold text-[#2E1A2B] tabular-nums">
+                <span dir="ltr" className="font-wordmark text-xl font-semibold text-[#F2EEE5] tabular-nums">
                   {d.value}
                 </span>
-                <span dir="ltr" className="text-[11px] font-sans text-[#5B2A4E]/65">
+                <span dir="ltr" className="text-[11px] font-sans text-[#F2EEE5]/60">
                   {total > 0 ? `${Math.round((d.value / total) * 100)}%` : '—'}
                 </span>
               </div>
@@ -285,16 +285,16 @@ export function TelemetryOverviewChart({ metrics, traces, lang }) {
       {/* Latency bar chart */}
       <div className="lg:col-span-6 sk-lux-tile p-5 space-y-4">
         <div className="flex items-center justify-between gap-2">
-          <p className="lux-micro text-[#5B2A4E]">
+          <p className="lux-micro text-[#E8D5E2]">
             {lang === 'ar' ? 'زمن استجابة الوكيل (مللي ثانية)' : 'Recent Agent Latency (ms)'}
           </p>
-          <span className="text-[11px] font-mono text-[#5B2A4E]/80">
+          <span className="text-[11px] font-mono text-[#F2EEE5]/74">
             {lang === 'ar' ? `متوسط ${metrics?.avgDurationMs || 0} ms` : `avg ${metrics?.avgDurationMs || 0}ms`}
           </span>
         </div>
 
         {recentTraces.length === 0 ? (
-          <div className="sk-lux-inset h-[108px] flex items-center justify-center text-xs text-[#5B2A4E]/75">
+          <div className="sk-lux-inset h-[108px] flex items-center justify-center text-xs text-[#F2EEE5]/68">
             {lang === 'ar' ? 'شغّلي أي فحص لعرض رسم الأداء الحي.' : 'Run an inspection to plot live latency bars.'}
           </div>
         ) : (
@@ -302,7 +302,7 @@ export function TelemetryOverviewChart({ metrics, traces, lang }) {
             {recentTraces.map((tr, i) => {
               const ms = tr.executionMeta?.durationMs || 0;
               const hPct = Math.max(12, Math.round((ms / maxMs) * 100));
-              const fill = tr.riskLevel === 'HIGH' ? '#6E1F3A' : tr.riskLevel === 'LOW' ? '#8B962A' : '#C2A56B';
+              const fill = tr.riskLevel === 'HIGH' ? '#DF7B9A' : tr.riskLevel === 'LOW' ? '#D1D65D' : '#C2A56B';
               return (
                 <div key={tr.runId || i} className="flex-1 flex flex-col items-center justify-end h-full gap-1 group">
                   <div
@@ -310,7 +310,7 @@ export function TelemetryOverviewChart({ metrics, traces, lang }) {
                     style={{ height: `${hPct}%`, backgroundColor: fill }}
                     className="w-full max-w-[26px] rounded-t-sm opacity-90 group-hover:opacity-100 transition-all duration-300"
                   />
-                  <span dir="ltr" className="text-[9px] font-mono text-[#5B2A4E]/75 tabular-nums">
+                  <span dir="ltr" className="text-[9px] font-mono text-[#F2EEE5]/68 tabular-nums">
                     {ms}
                   </span>
                 </div>
@@ -355,11 +355,11 @@ export function ScanningStepper({ lang }) {
   return (
     <div className="sk-lux-card p-5 space-y-3.5 animate-editorial-in border-s-4 border-s-[#C2A56B]">
       <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 text-xs font-semibold text-[#2E1A2B]">
-          <Loader2 strokeWidth={1.35} className="w-4 h-4 animate-spin text-[#5B2A4E]" />
+        <div className="flex items-center gap-2.5 text-xs font-semibold text-[#F2EEE5]">
+          <Loader2 strokeWidth={1.35} className="w-4 h-4 animate-spin text-[#E8D5E2]" />
           <span>{lang === 'ar' ? 'جارٍ تشغيل طبقات التحقق الخمس…' : 'Executing 5-layer passive verification…'}</span>
         </div>
-        <span dir="ltr" className="text-[11px] font-mono text-[#9A7F4A]">
+        <span dir="ltr" className="text-[11px] font-mono text-[#D6BF8E]">
           0{active + 1}/05
         </span>
       </div>
@@ -373,17 +373,17 @@ export function ScanningStepper({ lang }) {
               key={i}
               className={`rounded-md p-2 text-[10.5px] leading-snug border transition ${
                 done
-                  ? 'bg-[#EBF0D4]/75 border-[#8B962A]/35 text-[#2E1A2B]'
+                  ? 'bg-[#D1D65D]/18 border-[#D1D65D]/40 text-[#F2EEE5]'
                   : current
-                    ? 'bg-[#FCF9F4] border-[#C2A56B]/65 text-[#2E1A2B] font-medium shadow-sm'
-                    : 'bg-[#ECE6D8]/60 border-[#2E1A2B]/8 text-[#5B2A4E]/60'
+                    ? 'bg-[#542443] border-[#D1D65D]/70 text-[#F2EEE5] font-medium shadow-sm'
+                    : 'bg-[#24101F]/65 border-[#F2EEE5]/10 text-[#F2EEE5]/56'
               }`}
             >
               <div className="flex items-center gap-1.5 mb-1">
                 {done ? (
-                  <Check strokeWidth={1.6} className="w-3 h-3 text-[#5D6617] shrink-0" />
+                  <Check strokeWidth={1.6} className="w-3 h-3 text-[#D1D65D] shrink-0" />
                 ) : (
-                  <span dir="ltr" className="font-mono text-[9.5px] text-[#9A7F4A]">0{i + 1}</span>
+                  <span dir="ltr" className="font-mono text-[9.5px] text-[#D6BF8E]">0{i + 1}</span>
                 )}
               </div>
               <span className="line-clamp-2">{s}</span>

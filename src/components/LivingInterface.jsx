@@ -93,19 +93,19 @@ export function AgentActivityBar({
     active: {
       label: lang === 'ar' ? 'نشط' : 'Active',
       dot: 'sk-pearl sk-pearl-matcha',
-      pill: 'bg-[#EBF0D4] text-[#4C5413] border-[#8B962A]/45',
+      pill: 'bg-[#D1D65D]/18 text-[#E8EC92] border-[#D1D65D]/46',
       ring: 'sk-live-ring',
     },
     idle: {
       label: lang === 'ar' ? 'في وضع الاستعداد' : 'Idle · Ready',
       dot: 'sk-pearl sk-pearl-gold',
-      pill: 'bg-[#F5EFE0] text-[#705520] border-[#C2A56B]/45',
+      pill: 'bg-[#C7AD74]/16 text-[#EFE0BC] border-[#C7AD74]/42',
       ring: 'sk-live-ring plum',
     },
     paused: {
       label: lang === 'ar' ? 'متوقف مؤقتاً' : 'Paused',
       dot: 'sk-pearl sk-pearl-plum',
-      pill: 'bg-[#F2E9EE] text-[#5B2A4E] border-[#5B2A4E]/28',
+      pill: 'bg-[#542443]/60 text-[#F2EEE5]/85 border-[#F2EEE5]/22',
       ring: '',
     },
   }[statusKey];
@@ -138,31 +138,31 @@ export function AgentActivityBar({
             )}
             <span>{statusMeta.label}</span>
           </span>
-          <span className="inline-flex items-center gap-1.5 text-[#5B2A4E] truncate">
-            <Radio strokeWidth={1.3} className={`w-3 h-3 text-[#9A7F4A] shrink-0 ${isActive ? 'animate-pulse' : ''}`} />
+          <span className="inline-flex items-center gap-1.5 text-[#E8D5E2] truncate">
+            <Radio strokeWidth={1.3} className={`w-3 h-3 text-[#D6BF8E] shrink-0 ${isActive ? 'animate-pulse' : ''}`} />
             <span className="truncate">{activityText}</span>
           </span>
         </div>
 
         {/* Real Telemetry Metadata + Pause/Resume */}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[#5B2A4E]">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[#E8D5E2]">
           <span
             title={sources.length ? sources.join(', ') : undefined}
             className="inline-flex items-center gap-1.5"
           >
-            <Layers strokeWidth={1.3} className="w-3 h-3 text-[#9A7F4A]" />
+            <Layers strokeWidth={1.3} className="w-3 h-3 text-[#D6BF8E]" />
             <span>{lang === 'ar' ? 'المصادر المراقبة:' : 'Monitored Sources:'}</span>
-            <strong className="text-[#2E1A2B] font-semibold">
+            <strong className="text-[#F2EEE5] font-semibold">
               <AnimatedCounter value={sourceCount} />
             </strong>
           </span>
 
-          <span className="hidden sm:inline text-[#C2A56B]/60">|</span>
+          <span className="hidden sm:inline text-[#D6BF8E]/60">|</span>
 
           <span className="inline-flex items-center gap-1.5">
-            <Clock strokeWidth={1.3} className="w-3 h-3 text-[#9A7F4A]" />
+            <Clock strokeWidth={1.3} className="w-3 h-3 text-[#D6BF8E]" />
             <span>{lang === 'ar' ? 'آخر فحص:' : 'Last Scan:'}</span>
-            <strong dir="ltr" className="text-[#2E1A2B] font-mono text-[10.5px] font-semibold">
+            <strong dir="ltr" className="text-[#F2EEE5] font-mono text-[10.5px] font-semibold">
               {formatScanTimestamp(metrics?.lastScanAt, lang)}
             </strong>
           </span>
@@ -175,12 +175,12 @@ export function AgentActivityBar({
           >
             {isPaused ? (
               <>
-                <Play strokeWidth={1.4} className="w-2.5 h-2.5 text-[#5D6617]" />
+                <Play strokeWidth={1.4} className="w-2.5 h-2.5 text-[#D1D65D]" />
                 <span>{lang === 'ar' ? 'استئناف' : 'Resume'}</span>
               </>
             ) : (
               <>
-                <Pause strokeWidth={1.4} className="w-2.5 h-2.5 text-[#5B2A4E]" />
+                <Pause strokeWidth={1.4} className="w-2.5 h-2.5 text-[#E8D5E2]" />
                 <span>{lang === 'ar' ? 'إيقاف مؤقت' : 'Pause'}</span>
               </>
             )}
