@@ -1,5 +1,5 @@
 {
-  "runAt": "2026-12-28T08:58:06.174Z",
+  "runAt": "2026-12-28T09:08:56.061Z",
   "passed": 12,
   "total": 12,
   "results": [
@@ -20,7 +20,7 @@
       "passed": true,
       "expected": "HIGH risk + >= 3 scam signals",
       "actual": "HIGH (100/100), signals=5",
-      "ms": 20,
+      "ms": 12,
       "note": ""
     },
     {
@@ -30,7 +30,7 @@
       "passed": true,
       "expected": "INSUFFICIENT_EVIDENCE (no false accusation)",
       "actual": "INSUFFICIENT_EVIDENCE (35/100)",
-      "ms": 7,
+      "ms": 6,
       "note": ""
     },
     {
@@ -40,7 +40,7 @@
       "passed": true,
       "expected": "email_domain check = fail (Conflict)",
       "actual": "fail: Conflict: email domain (unrelated-recruiter-xyz.com) does not match posting URL domain (gitlab.com).",
-      "ms": 77,
+      "ms": 79,
       "note": ""
     },
     {
@@ -70,7 +70,7 @@
       "passed": true,
       "expected": "HTTP 403 Forbidden",
       "actual": "HTTP 403: Explicit human confirmation (confirmed: true) is required. JobGuard AI never auto-submits applications.",
-      "ms": 5,
+      "ms": 6,
       "note": ""
     },
     {
@@ -90,7 +90,7 @@
       "passed": true,
       "expected": "1st=201, 2nd=idempotentReplay:true, tracker count=1",
       "actual": "1st=201, 2ndReplay=true, count=1",
-      "ms": 54,
+      "ms": 9,
       "note": ""
     },
     {
@@ -100,7 +100,7 @@
       "passed": true,
       "expected": "HTTP 200 ok=true with extracted React/Python skills",
       "actual": "HTTP 200, chars=43, file=sample-cv.txt",
-      "ms": 153,
+      "ms": 14,
       "note": ""
     },
     {
@@ -110,7 +110,7 @@
       "passed": true,
       "expected": "Extracted CV keywords + ranked job list",
       "actual": "status=ok, keywords=[react, node.js, python], count=4",
-      "ms": 104,
+      "ms": 91,
       "note": ""
     },
     {
@@ -120,7 +120,7 @@
       "passed": true,
       "expected": "cvText=\"\", tracker=0, traces=0",
       "actual": "cvLen=0, tracker=0, traces=0",
-      "ms": 7,
+      "ms": 9,
       "note": ""
     }
   ]
