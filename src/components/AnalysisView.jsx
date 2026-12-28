@@ -19,25 +19,25 @@ const RISK_STYLES = {
   LOW: {
     pill: 'sk-pill-low',
     pearl: 'sk-pearl sk-pearl-matcha',
-    plate: 'sk-lux-matcha-tray',
+    plate: 'bg-[#2A291C] border-t-2 border-t-[#D1D65D] border-b border-b-[#F2EEE5]/12',
     gaugeTone: 'matcha',
   },
   MEDIUM: {
     pill: 'sk-pill-medium',
     pearl: 'sk-pearl sk-pearl-gold',
-    plate: 'sk-lux-card',
+    plate: 'bg-[#2E1E28] border-t-2 border-t-[#C7AD74] border-b border-b-[#F2EEE5]/12',
     gaugeTone: 'gold',
   },
   HIGH: {
     pill: 'sk-pill-high',
     pearl: 'sk-pearl sk-pearl-wine',
-    plate: 'sk-lux-hero',
+    plate: 'bg-[#3D1425] border-t-2 border-t-[#DF7B9A] border-b border-b-[#F2EEE5]/12',
     gaugeTone: 'wine',
   },
   INSUFFICIENT_EVIDENCE: {
     pill: 'sk-pill-unknown',
     pearl: 'sk-pearl sk-pearl-plum',
-    plate: 'sk-lux-card',
+    plate: 'bg-[#24101F] border-t-2 border-t-[#C7AD74] border-b border-b-[#F2EEE5]/12',
     gaugeTone: 'plum',
   },
 };
