@@ -1,62 +1,42 @@
 import React, { useState, useEffect } from 'react';
 import {
-  ShieldCheck,
-  ShieldAlert,
-  HelpCircle,
-  AlertTriangle,
-  CheckCircle2,
-  XCircle,
-  Info,
+  Check,
+  X,
+  AlertCircle,
+  Minus,
   Lock,
-  Send,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
   Bookmark,
   Flag,
-  CopyCheck,
-  X,
-  Briefcase,
-  Sparkles,
+  Copy,
 } from 'lucide-react';
 
 const RISK_STYLES = {
   LOW: {
-    panel: 'sk-matcha-well',
-    pill: 'sk-pill-matcha',
-    led: 'sk-led sk-led-matcha',
-    iconBg: 'sk-logo-plate',
-    iconColor: 'text-[#DDE5A0]',
-    Icon: ShieldCheck,
+    pill: 'lux-pill-low',
+    accentBorder: 'border-s-[3px] border-s-[#1F4E3D]',
   },
   MEDIUM: {
-    panel: 'sk-card border-[#C8B572]',
-    pill: 'sk-pill-olive-warn',
-    led: 'sk-led sk-led-matcha',
-    iconBg: 'bg-gradient-to-b from-[#E5D594] to-[#C8B362] border border-[#9E8B42] shadow',
-    iconColor: 'text-[#2E1A2B]',
-    Icon: AlertTriangle,
+    pill: 'lux-pill-medium',
+    accentBorder: 'border-s-[3px] border-s-[#967738]',
   },
   HIGH: {
-    panel: 'sk-plum-panel',
-    pill: 'sk-pill-danger',
-    led: 'sk-led sk-led-danger',
-    iconBg: 'bg-gradient-to-b from-[#8F3150] to-[#58192E] border border-[#3B0E1D] shadow-lg',
-    iconColor: 'text-[#F3EFE6]',
-    Icon: ShieldAlert,
+    pill: 'lux-pill-high',
+    accentBorder: 'border-s-[3px] border-s-[#6D1F2E]',
   },
   INSUFFICIENT_EVIDENCE: {
-    panel: 'sk-card',
-    pill: 'sk-pill-cream',
-    led: 'sk-led sk-led-plum',
-    iconBg: 'sk-logo-plate',
-    iconColor: 'text-[#F3EFE6]',
-    Icon: HelpCircle,
+    pill: 'lux-pill-unknown',
+    accentBorder: 'border-s-[3px] border-s-[#6B7280]',
   },
 };
 
-function checkIcon(status) {
-  if (status === 'pass') return <CheckCircle2 className="w-4 h-4 text-[#6B751C] shrink-0 mt-0.5" />;
-  if (status === 'fail') return <XCircle className="w-4 h-4 text-[#7D2240] shrink-0 mt-0.5" />;
-  if (status === 'warn') return <AlertTriangle className="w-4 h-4 text-[#8D6F1B] shrink-0 mt-0.5" />;
-  return <Info className="w-4 h-4 text-[#5B2A4E]/60 shrink-0 mt-0.5" />;
+function checkGlyph(status) {
+  if (status === 'pass') return <Check strokeWidth={1.5} className="w-3.5 h-3.5 text-[#1F4E3D] shrink-0 mt-0.5" />;
+  if (status === 'fail') return <X strokeWidth={1.5} className="w-3.5 h-3.5 text-[#6D1F2E] shrink-0 mt-0.5" />;
+  if (status === 'warn') return <AlertCircle strokeWidth={1.5} className="w-3.5 h-3.5 text-[#967738] shrink-0 mt-0.5" />;
+  return <Minus strokeWidth={1.5} className="w-3.5 h-3.5 text-[#6B7280] shrink-0 mt-0.5" />;
 }
 
 export default function AnalysisView({ report, lang, t, onClose, onActionDone }) {
@@ -76,9 +56,8 @@ export default function AnalysisView({ report, lang, t, onClose, onActionDone })
   if (!report) return null;
 
   const style = RISK_STYLES[report.risk.level] || RISK_STYLES.INSUFFICIENT_EVIDENCE;
-  const RiskIcon = style.Icon;
   const isHighRisk = report.risk.level === 'HIGH' || report.promptInjection?.detected;
-  const isDarkPanel = report.risk.level === 'HIGH';
+  const BackIcon = lang === 'ar' ? ArrowRight : ArrowLeft;
 
   async function sendConfirmation(action, reuseKey = null) {
     setBusy(true);
@@ -105,15 +84,15 @@ export default function AnalysisView({ report, lang, t, onClose, onActionDone })
         data = { error: raw.slice(0, 160) || `HTTP ${res.status}` };
       }
       if (!res.ok) {
-        setFeedback({ type: 'error', text: data.error || 'Action blocked.' });
+        setFeedback({ type: 'error', text: data.error || 'Action declined.' });
       } else {
         setLastIdemKey(idempotencyKey);
         setFeedback({
           type: data.idempotentReplay ? 'info' : 'success',
           text: data.idempotentReplay
             ? lang === 'ar'
-              ? 'تم منع التكرار بنجاح! نفس مفتاح Idempotency Key أرجع نفس الطلب السابق دون إنشاء نسخة مكررة.'
-              : 'Duplicate prevented safely! Replaying the same Idempotency Key returned the existing record without creating a duplicate.'
+              ? 'تم منع التكرار بنجاح عبر مفتاح Idempotency — لم يُنشأ سجل مكرر.'
+              : 'Duplicate request safely ignored via Idempotency Key — no duplicate record created.'
             : data.message,
         });
         if (onActionDone) onActionDone();
@@ -126,75 +105,77 @@ export default function AnalysisView({ report, lang, t, onClose, onActionDone })
   }
 
   return (
-    <div className="space-y-5">
-      {/* Embossed Verdict Plate */}
-      <div className={`p-5 sm:p-6 ${style.panel}`}>
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex items-start gap-3.5">
-            <div className={`p-3 rounded-2xl ${style.iconBg}`}>
-              <RiskIcon className={`w-6 h-6 ${style.iconColor}`} />
-            </div>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold ${style.pill}`}>
-                  <span className={style.led} />
-                  {t.riskLevels[report.risk.level]} ({report.risk.score}/100)
-                </span>
-                {report.isSimulatedData && (
-                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold sk-pill-cream">
-                    {t.demoLabel}
-                  </span>
-                )}
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold sk-pill-cream">
-                  {report.executionMeta.mode === 'live_ai' ? t.liveMode : t.fallbackMode}
-                </span>
-              </div>
-              <h2 className={`text-xl font-extrabold mt-2.5 ${isDarkPanel ? 'text-[#F3EFE6]' : 'text-[#2E1A2B]'}`}>
-                {report.parsed.title}
-              </h2>
-              <p className={`text-xs mt-1 flex flex-wrap items-center gap-2 ${isDarkPanel ? 'text-[#DDE5A0]' : 'text-[#5B2A4E]'}`}>
-                <Briefcase className="w-3.5 h-3.5" />
-                <span className="font-semibold">{report.parsed.company}</span>
-                <span>•</span>
-                <span>{report.parsed.location}</span>
-                {report.parsed.salary && report.parsed.salary !== 'Not specified' && (
-                  <>
-                    <span>•</span>
-                    <span>{report.parsed.salary}</span>
-                  </>
-                )}
-              </p>
-            </div>
+    <div className="space-y-8">
+      {onClose && (
+        <button
+          onClick={onClose}
+          className="inline-flex items-center gap-2 text-xs font-medium text-[#525B69] hover:text-[#0E1A2B] transition cursor-pointer"
+        >
+          <BackIcon strokeWidth={1.25} className="w-3.5 h-3.5" />
+          <span className="lux-micro">{t.close}</span>
+        </button>
+      )}
+
+      {/* Editorial Memorandum Header */}
+      <div className={`lux-card p-7 sm:p-9 ${style.accentBorder}`}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className={`px-3 py-1 text-[11px] font-medium tracking-wide rounded-[2px] ${style.pill}`}>
+              {t.riskLevels[report.risk.level]} &nbsp;·&nbsp; {report.risk.score}/100
+            </span>
+            {report.isSimulatedData && (
+              <span className="px-2.5 py-1 text-[11px] font-medium rounded-[2px] lux-pill-gold">
+                {t.demoLabel}
+              </span>
+            )}
+            <span className="text-[11px] text-[#525B69]">
+              {report.executionMeta.mode === 'live_ai' ? t.liveMode : t.fallbackMode}
+            </span>
           </div>
-          {onClose && (
-            <button
-              onClick={onClose}
-              className="sk-btn-cream p-2 cursor-pointer"
-              title={t.close}
-            >
-              <X className="w-4 h-4" />
-            </button>
-          )}
+          <span dir="ltr" className="text-[11px] font-mono text-[#525B69]">
+            REF {report.ticketId}
+          </span>
         </div>
 
-        <div className={`mt-4 rounded-xl p-4 text-sm leading-relaxed ${isDarkPanel ? 'bg-[#2E1A2B]/65 border border-[#F3EFE6]/15 text-[#F3EFE6]' : 'sk-inset text-[#2E1A2B]'}`}>
-          {lang === 'ar' ? report.summaryAr : report.summaryEn}
+        <hr className="lux-rule my-5" />
+
+        <div className="space-y-1.5">
+          <p className="lux-micro text-[#967738]">{t.reportTitle}</p>
+          <h2 className="font-wordmark text-3xl sm:text-4xl font-semibold text-[#0E1A2B] leading-tight">
+            {report.parsed.title}
+          </h2>
+          <p className="text-sm text-[#525B69] flex flex-wrap items-center gap-2 pt-0.5">
+            <span className="font-medium text-[#0E1A2B]">{report.parsed.company}</span>
+            <span className="text-[#C5A562]">/</span>
+            <span>{report.parsed.location}</span>
+            {report.parsed.salary && report.parsed.salary !== 'Not specified' && (
+              <>
+                <span className="text-[#C5A562]">/</span>
+                <span>{report.parsed.salary}</span>
+              </>
+            )}
+          </p>
         </div>
+
+        <p className="mt-6 text-sm leading-relaxed text-[#0E1A2B]/85 max-w-3xl border-s border-[#C5A562] ps-4">
+          {lang === 'ar' ? report.summaryAr : report.summaryEn}
+        </p>
       </div>
 
-      {/* Prompt Injection Blocked Plate */}
+      {/* Prompt Injection Quarantine Notice */}
       {report.promptInjection?.detected && (
-        <div className="sk-plum-panel p-5 border-2 border-[#B9C44A]">
-          <div className="flex items-start gap-3">
-            <div className="p-2 rounded-xl bg-[#B9C44A] text-[#2E1A2B] shrink-0 shadow">
-              <Lock className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="font-extrabold text-[#DDE5A0] text-sm">{t.injectionAlert}</h3>
-              <p className="text-xs text-[#F3EFE6]/90 mt-1">{t.injectionBody}</p>
-              <div className="flex flex-wrap gap-2 mt-2.5">
+        <div className="lux-hero p-6">
+          <div className="flex items-start gap-3.5">
+            <Lock strokeWidth={1.25} className="w-5 h-5 text-[#C5A562] shrink-0 mt-0.5" />
+            <div className="space-y-2">
+              <p className="lux-micro text-[#C5A562]">{t.injectionAlert}</p>
+              <p className="text-sm text-[#FAF7F2]/90 leading-relaxed">{t.injectionBody}</p>
+              <div className="flex flex-wrap gap-2 pt-1">
                 {report.promptInjection.signals.map((sig, i) => (
-                  <code key={i} className="text-xs px-2.5 py-1 rounded-lg bg-[#2E1A2B] text-[#DDE5A0] border border-[#B9C44A]/50">
+                  <code
+                    key={i}
+                    className="text-xs px-2.5 py-1 bg-[#FAF7F2]/8 text-[#C5A562] border border-[#C5A562]/30 rounded-[2px]"
+                  >
                     “{sig.evidence}”
                   </code>
                 ))}
@@ -204,79 +185,68 @@ export default function AnalysisView({ report, lang, t, onClose, onActionDone })
         </div>
       )}
 
-      {/* Grid: Passive Checks + Scam Signals & CV Match */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="sk-card p-5">
-          <h3 className="font-extrabold text-[#2E1A2B] text-sm flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-[#5B2A4E]" />
-            {t.passiveChecks}
-          </h3>
-          <p className="text-xs text-[#5B2A4E]/80 mt-1 mb-3">{t.passiveDisclaimer}</p>
-          <hr className="sk-groove mb-3" />
-          <div className="space-y-2.5">
+      {/* Two-Column Editorial Assessment */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-7">
+        {/* Passive Domain & Technical Checks */}
+        <section className="lux-card p-7">
+          <p className="lux-micro text-[#967738] mb-1">{t.passiveChecks}</p>
+          <p className="text-xs text-[#525B69] leading-relaxed mb-5">{t.passiveDisclaimer}</p>
+          <div className="divide-y divide-[#0E1A2B]/8">
             {report.securityChecks.map((chk) => (
-              <div key={chk.id} className="sk-inset p-3 flex items-start gap-2.5">
-                {checkIcon(chk.status)}
+              <div key={chk.id} className="py-3.5 flex items-start gap-3">
+                {checkGlyph(chk.status)}
                 <div className="min-w-0">
-                  <p className="text-xs font-bold text-[#2E1A2B]">{chk.name}</p>
-                  <p className="text-xs text-[#5B2A4E] mt-0.5 break-words">{chk.detail}</p>
+                  <p className="text-xs font-semibold text-[#0E1A2B]">{chk.name}</p>
+                  <p className="text-xs text-[#525B69] mt-0.5 break-words leading-relaxed">{chk.detail}</p>
                 </div>
               </div>
             ))}
           </div>
-        </div>
+        </section>
 
-        <div className="space-y-5">
-          {/* Scam Signals */}
-          <div className="sk-card p-5">
-            <h3 className="font-extrabold text-[#2E1A2B] text-sm flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 text-[#7D2240]" />
-              {t.scamSignals}
-            </h3>
+        {/* Risk Signals & Qualification Alignment */}
+        <div className="space-y-7">
+          <section className="lux-card p-7">
+            <p className="lux-micro text-[#967738] mb-4">{t.scamSignals}</p>
             {report.scamSignals.length === 0 ? (
-              <div className="sk-matcha-well p-3.5 mt-3 text-xs font-semibold flex items-center gap-2">
-                <span className="sk-led sk-led-matcha shrink-0" />
+              <p className="text-xs text-[#1F4E3D] bg-[#EEF4F0] border border-[#1F4E3D]/20 p-4 rounded-[2px]">
                 {t.noScamSignals}
-              </div>
+              </p>
             ) : (
-              <div className="space-y-2.5 mt-3">
+              <div className="divide-y divide-[#0E1A2B]/8">
                 {report.scamSignals.map((sig) => (
-                  <div key={sig.id} className="rounded-xl p-3 bg-[#F6E9EE] border border-[#D4AEBC] shadow-inner">
+                  <div key={sig.id} className="py-3 first:pt-0 last:pb-0">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-[#4E1629]">{sig.label}</span>
-                      <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-full sk-pill-danger">+{sig.weight}</span>
+                      <span className="text-xs font-semibold text-[#6D1F2E]">{sig.label}</span>
+                      <span dir="ltr" className="text-[11px] font-mono text-[#6D1F2E]">+{sig.weight}</span>
                     </div>
-                    <p className="text-xs text-[#5B2A4E] mt-1">Evidence: “{sig.evidence}”</p>
+                    <p className="text-xs text-[#525B69] mt-1">Evidence: “{sig.evidence}”</p>
                   </div>
                 ))}
               </div>
             )}
-          </div>
+          </section>
 
-          {/* Grounded CV Match */}
-          <div className="sk-card p-5">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="font-extrabold text-[#2E1A2B] text-sm flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-[#5B2A4E]" />
-                {t.cvMatchTitle}
-              </h3>
+          <section className="lux-card p-7">
+            <div className="flex items-center justify-between gap-2 mb-4">
+              <p className="lux-micro text-[#967738]">{t.cvMatchTitle}</p>
               {report.cvMatch.hasCv && (
-                <span className="px-3 py-0.5 rounded-full text-xs font-extrabold sk-pill-plum">
+                <span className="font-wordmark text-2xl font-semibold text-[#0E1A2B]">
                   {report.cvMatch.matchScore}%
                 </span>
               )}
             </div>
             {!report.cvMatch.hasCv ? (
-              <p className="text-xs text-[#5B2A4E]/80 mt-2">{t.noCvNote}</p>
+              <p className="text-xs text-[#525B69]">{t.noCvNote}</p>
             ) : (
-              <div className="mt-3 space-y-2.5">
-                <p className="text-xs text-[#5B2A4E]">{report.cvMatch.note}</p>
+              <div className="space-y-4">
+                <p className="text-xs text-[#525B69]">{report.cvMatch.note}</p>
                 {report.cvMatch.matchedSkills.length > 0 && (
                   <div>
-                    <p className="text-[11px] font-bold text-[#2E1A2B] mb-1.5">{t.matchedSkills}</p>
+                    <p className="text-[11px] font-medium text-[#1F4E3D] mb-2">{t.matchedSkills}</p>
                     <div className="flex flex-wrap gap-1.5">
                       {report.cvMatch.matchedSkills.map((s) => (
-                        <span key={s} className="text-xs font-semibold px-2.5 py-0.5 rounded-full sk-pill-matcha">
+                        <span key={s} className="text-xs px-2.5 py-0.5 rounded-[2px] lux-pill-low">
                           {s}
                         </span>
                       ))}
@@ -285,10 +255,10 @@ export default function AnalysisView({ report, lang, t, onClose, onActionDone })
                 )}
                 {report.cvMatch.missingSkills.length > 0 && (
                   <div>
-                    <p className="text-[11px] font-bold text-[#5B2A4E] mb-1.5">{t.missingSkills}</p>
+                    <p className="text-[11px] font-medium text-[#7C5B18] mb-2">{t.missingSkills}</p>
                     <div className="flex flex-wrap gap-1.5">
                       {report.cvMatch.missingSkills.map((s) => (
-                        <span key={s} className="text-xs font-semibold px-2.5 py-0.5 rounded-full sk-pill-olive-warn">
+                        <span key={s} className="text-xs px-2.5 py-0.5 rounded-[2px] lux-pill-medium">
                           {s}
                         </span>
                       ))}
@@ -297,107 +267,105 @@ export default function AnalysisView({ report, lang, t, onClose, onActionDone })
                 )}
               </div>
             )}
-          </div>
+          </section>
         </div>
       </div>
 
-      {/* Physical Stamped Human Approval Review Card */}
-      <div className="sk-stamp-card p-5 sm:p-6">
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <div>
-            <h3 className="font-extrabold text-[#2E1A2B] text-base flex items-center gap-2">
-              <span className="p-1.5 rounded-lg sk-logo-plate text-[#B9C44A]">
-                <Lock className="w-4 h-4" />
-              </span>
+      {/* Executive Human Authorization Sheet */}
+      <section className="lux-card p-7 sm:p-9 border border-[#C5A562]/45">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="space-y-1">
+            <p className="lux-micro text-[#967738] flex items-center gap-2">
+              <Lock strokeWidth={1.25} className="w-3.5 h-3.5" />
               {t.reviewCardTitle}
-            </h3>
-            <p className="text-xs text-[#5B2A4E] mt-1">{t.reviewCardSub}</p>
+            </p>
+            <p className="text-sm text-[#525B69]">{t.reviewCardSub}</p>
           </div>
-          <span className="text-[11px] font-mono sk-inset px-2.5 py-1 text-[#2E1A2B] font-semibold">
-            Ticket: {report.ticketId}
+          <span className="text-[11px] text-[#525B69] bg-[#F3EEE5] px-3 py-1 rounded-[2px]">
+            {t.simulatedNote}
           </span>
         </div>
 
-        <div className="sk-matcha-well px-3.5 py-2 mt-3 text-xs font-semibold">
-          {t.simulatedNote}
-        </div>
+        <hr className="lux-rule my-6" />
 
-        <div className="mt-4">
-          <label className="block text-xs font-bold text-[#2E1A2B] mb-1.5">
-            {t.coverLetterLabel}
-          </label>
+        <div>
+          <label className="block lux-micro text-[#525B69] mb-2">{t.coverLetterLabel}</label>
           <textarea
             rows={5}
             value={coverLetter}
             onChange={(e) => setCoverLetter(e.target.value)}
-            placeholder={isHighRisk ? 'Draft locked due to high risk. Flag as scam or verify independently.' : ''}
-            className="sk-input w-full px-3.5 py-2.5 text-sm"
+            placeholder={
+              isHighRisk
+                ? 'Draft withheld due to high-risk findings. Quarantine this listing or verify independently.'
+                : ''
+            }
+            className="lux-input w-full px-4 py-3 text-sm leading-relaxed"
           />
         </div>
 
         {isHighRisk && (
-          <label className="flex items-start gap-2.5 mt-3 text-xs font-semibold text-[#5F1B33] cursor-pointer">
+          <label className="flex items-start gap-2.5 mt-4 text-xs text-[#6D1F2E] cursor-pointer">
             <input
               type="checkbox"
               checked={ackHighRisk}
               onChange={(e) => setAckHighRisk(e.target.checked)}
-              className="mt-0.5 accent-[#5B2A4E]"
+              className="mt-0.5 accent-[#6D1F2E]"
             />
             <span>{t.highRiskCheck}</span>
           </label>
         )}
 
-        <div className="flex flex-wrap gap-3 mt-5">
+        <div className="flex flex-wrap items-center gap-3 mt-6">
           <button
             disabled={busy || (isHighRisk && !ackHighRisk)}
             onClick={() => sendConfirmation('submit')}
-            className="sk-btn-matcha inline-flex items-center gap-2 px-5 py-2.5 text-sm font-extrabold cursor-pointer"
+            className="lux-btn-navy inline-flex items-center gap-2 px-6 py-3 text-xs font-medium cursor-pointer"
           >
-            <Send className="w-4 h-4" />
-            {t.confirmSubmit}
+            <span>{t.confirmSubmit}</span>
+            <ArrowUpRight strokeWidth={1.25} className="w-3.5 h-3.5 text-[#C5A562]" />
           </button>
           <button
             disabled={busy}
             onClick={() => sendConfirmation('save')}
-            className="sk-btn-cream inline-flex items-center gap-2 px-4 py-2.5 text-sm font-bold cursor-pointer"
+            className="lux-btn-outline inline-flex items-center gap-2 px-5 py-3 text-xs font-medium cursor-pointer"
           >
-            <Bookmark className="w-4 h-4" />
-            {t.saveOnly}
+            <Bookmark strokeWidth={1.25} className="w-3.5 h-3.5" />
+            <span>{t.saveOnly}</span>
           </button>
           <button
             disabled={busy}
             onClick={() => sendConfirmation('flag_scam')}
-            className="sk-btn-danger inline-flex items-center gap-2 px-4 py-2.5 text-sm font-bold cursor-pointer"
+            className="lux-btn-burgundy inline-flex items-center gap-2 px-5 py-3 text-xs font-medium cursor-pointer"
           >
-            <Flag className="w-4 h-4" />
-            {t.flagScam}
+            <Flag strokeWidth={1.25} className="w-3.5 h-3.5" />
+            <span>{t.flagScam}</span>
           </button>
           {lastIdemKey && (
             <button
               disabled={busy}
               onClick={() => sendConfirmation('submit', lastIdemKey)}
-              className="sk-btn-plum inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold cursor-pointer"
+              className="lux-btn-gold inline-flex items-center gap-2 px-4 py-3 text-xs font-medium cursor-pointer"
             >
-              <CopyCheck className="w-4 h-4" />
-              {t.testDuplicate}
+              <Copy strokeWidth={1.25} className="w-3.5 h-3.5" />
+              <span>{t.testDuplicate}</span>
             </button>
           )}
         </div>
 
         {feedback && (
           <div
-            className={`mt-4 rounded-xl px-4 py-2.5 text-xs font-bold border ${
+            className={`mt-5 px-4 py-3 text-xs rounded-[2px] ${
               feedback.type === 'success'
-                ? 'sk-matcha-well'
+                ? 'lux-pill-low'
                 : feedback.type === 'info'
-                  ? 'sk-pill-cream'
-                  : 'bg-[#F6E9EE] text-[#5F1B33] border-[#C98DA2]'
+                  ? 'lux-pill-gold'
+                  : 'lux-pill-high'
             }`}
           >
             {feedback.text}
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 /**
- * JobShield Automated Evaluation Suite (10 Real Tests)
+ * JobGuard AI Automated Evaluation Suite (10 Real Tests)
  * Covers all 6 core eval categories from the AI Agents Master Guide
  * plus Lesson 3 Acceptance Checks & HITL/Idempotency safeguards.
  *
@@ -226,7 +226,7 @@ async function main() {
 
   // Print clean summary table
   const passedCount = results.filter((r) => r.passed).length;
-  console.log('\n=== JobShield Eval Suite Results ===');
+  console.log('\n=== JobGuard AI Eval Suite Results ===');
   for (const r of results) {
     console.log(`${r.passed ? 'PASS' : 'FAIL'} [${r.id}] (${r.category}) ${r.title} (${r.ms}ms)\n     Expected: ${r.expected}\n     Actual:   ${r.actual}`);
   }

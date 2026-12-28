@@ -1,37 +1,33 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Shield,
+  FileUp,
   Search,
-  UserCheck,
-  ListChecks,
-  Activity,
-  Trash2,
-  Globe,
-  Sparkles,
-  ExternalLink,
-  Lock,
-  CheckCircle2,
-  Loader2,
-  Zap,
-  Upload,
   RefreshCw,
+  ArrowUpRight,
+  Globe,
+  Trash2,
+  Check,
+  Loader2,
+  Lock,
 } from 'lucide-react';
 import { TEXT } from './i18n.js';
 import AnalysisView from './components/AnalysisView.jsx';
 
-const RISK_BADGE_MAP = {
-  LOW: 'sk-pill-matcha',
-  MEDIUM: 'sk-pill-olive-warn',
-  HIGH: 'sk-pill-danger',
-  INSUFFICIENT_EVIDENCE: 'sk-pill-cream',
+const RISK_PILL = {
+  LOW: 'lux-pill-low',
+  MEDIUM: 'lux-pill-medium',
+  HIGH: 'lux-pill-high',
+  INSUFFICIENT_EVIDENCE: 'lux-pill-unknown',
 };
 
-const SCENARIO_LED = {
-  emerald: 'sk-led sk-led-matcha',
-  rose: 'sk-led sk-led-danger',
-  amber: 'sk-led sk-led-matcha',
-  purple: 'sk-led sk-led-plum',
-};
+function Wordmark({ size = 'text-[26px]' }) {
+  return (
+    <span className={`font-wordmark ${size} font-semibold leading-none tracking-[-0.015em] select-none`} dir="ltr">
+      <span className="text-[#0E1A2B]">JobGuard</span>{' '}
+      <span className="text-[#C5A562]">AI</span>
+    </span>
+  );
+}
 
 export default function App() {
   const [lang, setLang] = useState('en');
@@ -89,12 +85,21 @@ export default function App() {
     loadInitial();
   }, []);
 
+  async function safeJson(res) {
+    const raw = await res.text();
+    try {
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return { error: raw.slice(0, 160) || `HTTP ${res.status}` };
+    }
+  }
+
   async function fetchRecommendations() {
     setLoadingRecs(true);
     try {
       const res = await fetch('/api/jobs/recommended?limit=6');
       if (res.ok) {
-        const d = await res.json();
+        const d = await safeJson(res);
         setRecs(d.jobs || []);
         setRecsMeta({
           source: d.source || '',
@@ -117,14 +122,14 @@ export default function App() {
         fetch('/api/demo-scenarios'),
         fetch('/api/profile'),
       ]);
-      if (hRes.ok) setHealth(await hRes.json());
+      if (hRes.ok) setHealth(await safeJson(hRes));
       if (dRes.ok) {
-        const d = await dRes.json();
+        const d = await safeJson(dRes);
         setDemoScenarios(d.scenarios || []);
         setSampleCv(d.sampleCv || null);
       }
       if (pRes.ok) {
-        const p = await pRes.json();
+        const p = await safeJson(pRes);
         if (p.cvText) {
           setCvText(p.cvText);
           fetchRecommendations();
@@ -140,32 +145,31 @@ export default function App() {
   async function refreshTracker() {
     const res = await fetch('/api/tracker');
     if (res.ok) {
-      const d = await res.json();
+      const d = await safeJson(res);
       setApplications(d.applications || []);
     }
   }
 
   async function refreshMetrics() {
     const res = await fetch('/api/metrics');
-    if (res.ok) setMetricsData(await res.json());
+    if (res.ok) setMetricsData(await safeJson(res));
   }
 
   function showToast(msg) {
     setToast(msg);
-    setTimeout(() => setToast(''), 3500);
+    setTimeout(() => setToast(''), 3400);
   }
 
   async function handleSaveProfile(customCv = null) {
-    const body = { cvText: customCv ?? cvText, preferences };
     const res = await fetch('/api/profile', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
+      body: JSON.stringify({ cvText: customCv ?? cvText, preferences }),
     });
     if (res.ok) {
       if (customCv !== null) setCvText(customCv);
       setProfileSavedMsg(t.saved);
-      setTimeout(() => setProfileSavedMsg(''), 2500);
+      setTimeout(() => setProfileSavedMsg(''), 2400);
       fetchRecommendations();
     }
   }
@@ -179,18 +183,11 @@ export default function App() {
       const fd = new FormData();
       fd.append('cv', file);
       const res = await fetch('/api/profile/upload-cv', { method: 'POST', body: fd });
-      const raw = await res.text();
-      let data = {};
-      try {
-        data = raw ? JSON.parse(raw) : {};
-      } catch {
-        data = { error: raw.slice(0, 140) };
-      }
-      if (!res.ok) {
-        showToast(data.error || 'Could not read CV file.');
-      } else {
+      const data = await safeJson(res);
+      if (!res.ok) showToast(data.error || 'Could not read CV file.');
+      else {
         setCvText(data.cvText || '');
-        showToast(`${t.cvUploaded} (${data.fileName})`);
+        showToast(`${t.cvUploaded} — ${data.fileName}`);
         fetchRecommendations();
       }
     } catch (err) {
@@ -206,10 +203,10 @@ export default function App() {
     setJobsError('');
     try {
       const res = await fetch(`/api/jobs?q=${encodeURIComponent(searchQuery)}&limit=6`);
-      const data = await res.json();
+      const data = await safeJson(res);
       setJobs(data.jobs || []);
       setJobsSource(data.source || '');
-      if (data.status === 'failed') setJobsError(data.error || 'Could not reach live job feeds.');
+      if (data.status === 'failed') setJobsError(data.error || 'Live feeds temporarily unreachable.');
     } catch (err) {
       setJobsError(err.message);
     } finally {
@@ -227,16 +224,9 @@ export default function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...payload, cvText }),
       });
-      const raw = await res.text();
-      let data = {};
-      try {
-        data = raw ? JSON.parse(raw) : {};
-      } catch {
-        data = { error: raw.slice(0, 160) || `HTTP ${res.status}` };
-      }
-      if (!res.ok) {
-        setAnalyzeError(data.error || 'Scan failed.');
-      } else {
+      const data = await safeJson(res);
+      if (!res.ok) setAnalyzeError(data.error || 'Verification failed.');
+      else {
         setReport(data);
         await refreshMetrics();
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -273,57 +263,52 @@ export default function App() {
   }
 
   const navItems = [
-    { id: 'discover', label: t.nav.discover, Icon: Search },
-    { id: 'profile', label: t.nav.profile, Icon: UserCheck },
-    { id: 'tracker', label: `${t.nav.tracker}${applications.length ? ` (${applications.length})` : ''}`, Icon: ListChecks },
-    { id: 'trace', label: t.nav.trace, Icon: Activity },
+    { id: 'discover', label: t.nav.discover },
+    { id: 'profile', label: t.nav.profile },
+    { id: 'tracker', label: `${t.nav.tracker}${applications.length ? ` (${applications.length})` : ''}` },
+    { id: 'trace', label: t.nav.trace },
   ];
 
   return (
-    <div className="min-h-screen flex flex-col">
-      {/* Tactile Raised Header */}
-      <header className="sticky top-0 z-30 bg-[#F3EFE6]/92 backdrop-blur-md border-b border-[#D4C9B2] shadow-[0_6px_18px_-12px_rgba(46,26,43,0.35)]">
-        <div className="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="sk-logo-plate w-11 h-11 rounded-2xl flex items-center justify-center">
-              <Shield className="w-5 h-5 text-[#B9C44A]" />
-            </div>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-extrabold text-[#2E1A2B] tracking-tight text-lg leading-none">{t.brand}</span>
-                {health && (
-                  <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full sk-pill-cream">
-                    <span className={`sk-led ${health.mode === 'live_ai' ? 'sk-led-matcha' : 'sk-led-plum'}`} />
-                    {health.mode === 'live_ai' ? t.liveMode : t.fallbackMode}
-                  </span>
-                )}
-              </div>
-              <p className="text-[11px] text-[#5B2A4E] font-medium hidden sm:block mt-0.5">{t.tagline}</p>
-            </div>
-          </div>
+    <div className="min-h-screen flex flex-col bg-[#FAF7F2]">
+      {/* Prestigious Pure-Typographic Masthead */}
+      <header className="sticky top-0 z-30 bg-[#FAF7F2]/95 backdrop-blur-md border-b border-[#0E1A2B]/10">
+        <div className="max-w-6xl mx-auto px-6 py-5 flex flex-wrap items-center justify-between gap-4">
+          <button
+            onClick={() => { setTab('discover'); setReport(null); }}
+            className="flex flex-col items-start cursor-pointer"
+          >
+            <Wordmark />
+            <span className="lux-micro text-[#525B69] mt-1">{t.tagline}</span>
+          </button>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
+            {health && (
+              <span className="hidden md:inline-block lux-micro text-[#525B69] border-e border-[#0E1A2B]/12 pe-3">
+                {health.mode === 'live_ai' ? t.liveMode : t.fallbackMode}
+              </span>
+            )}
             <button
               onClick={() => setLang((l) => (l === 'en' ? 'ar' : 'en'))}
-              className="sk-btn-cream inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0E1A2B] hover:text-[#967738] transition cursor-pointer px-2 py-1"
             >
-              <Globe className="w-3.5 h-3.5 text-[#5B2A4E]" />
-              {lang === 'en' ? 'العربية' : 'EN'}
+              <Globe strokeWidth={1.25} className="w-3.5 h-3.5" />
+              <span>{lang === 'en' ? 'العربية' : 'EN'}</span>
             </button>
             <button
               onClick={handleDeleteAll}
-              className="sk-btn-danger inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold cursor-pointer"
+              className="lux-btn-burgundy inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium cursor-pointer"
             >
-              <Trash2 className="w-3.5 h-3.5" />
+              <Trash2 strokeWidth={1.25} className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">{t.deleteData}</span>
             </button>
           </div>
         </div>
 
-        {/* Physical Recessed Tab Rail */}
-        <div className="max-w-6xl mx-auto px-4 pb-3">
-          <nav className="sk-inset p-1.5 inline-flex gap-1 overflow-x-auto max-w-full">
-            {navItems.map(({ id, label, Icon }) => (
+        {/* Hairline Editorial Tab Bar with Champagne Gold Active Indicator */}
+        <div className="max-w-6xl mx-auto px-6">
+          <nav className="flex gap-7 overflow-x-auto">
+            {navItems.map(({ id, label }) => (
               <button
                 key={id}
                 onClick={() => {
@@ -331,12 +316,14 @@ export default function App() {
                   if (id === 'tracker') refreshTracker();
                   if (id === 'trace') refreshMetrics();
                 }}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${
-                  tab === id ? 'sk-tab-active' : 'text-[#5B2A4E] hover:bg-[#F3EFE6]/70'
+                className={`relative pb-3.5 text-xs font-medium whitespace-nowrap transition cursor-pointer ${
+                  tab === id ? 'text-[#0E1A2B]' : 'text-[#525B69] hover:text-[#0E1A2B]'
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" />
-                {label}
+                <span className="lux-micro">{label}</span>
+                {tab === id && (
+                  <span className="absolute inset-x-0 bottom-0 h-[2px] bg-[#C5A562]" />
+                )}
               </button>
             ))}
           </nav>
@@ -344,16 +331,16 @@ export default function App() {
       </header>
 
       {toast && (
-        <div className="max-w-6xl mx-auto px-4 mt-4 w-full">
-          <div className="sk-matcha-well px-4 py-2.5 text-sm font-bold flex items-center gap-2">
-            <span className="sk-led sk-led-matcha" />
+        <div className="max-w-6xl mx-auto px-6 mt-5 w-full">
+          <div className="lux-pill-low px-4 py-2.5 text-xs font-medium rounded-[2px] flex items-center gap-2">
+            <Check strokeWidth={1.5} className="w-3.5 h-3.5" />
             {toast}
           </div>
         </div>
       )}
 
       {/* Main Content */}
-      <main className="flex-1 max-w-6xl mx-auto px-4 py-6 w-full space-y-6">
+      <main className="flex-1 max-w-6xl mx-auto px-6 py-10 w-full space-y-10">
         {tab === 'discover' && (
           <>
             {report ? (
@@ -369,95 +356,96 @@ export default function App() {
               />
             ) : (
               <>
-                {/* Embossed Deep Plum Hero Console */}
-                <section className="sk-plum-panel p-6 sm:p-8">
-                  <span className="inline-flex items-center gap-2 text-[11px] font-bold px-3 py-1 rounded-full bg-[#2E1A2B]/80 text-[#DDE5A0] border border-[#B9C44A]/40 shadow-inner">
-                    <span className="sk-led sk-led-matcha" />
-                    {t.honestBadge}
-                  </span>
-                  <h1 className="text-2xl sm:text-3xl font-extrabold mt-4 tracking-tight max-w-2xl text-[#F3EFE6]">
+                {/* Midnight Navy Editorial Hero */}
+                <section className="lux-hero p-8 sm:p-12">
+                  <p className="lux-micro text-[#C5A562]">{t.heroKicker}</p>
+                  <h1 className="font-wordmark text-3xl sm:text-5xl font-medium mt-4 leading-[1.14] max-w-2xl text-[#FAF7F2]">
                     {t.heroTitle}
                   </h1>
-                  <p className="text-sm text-[#DDE5A0]/90 mt-2.5 max-w-2xl leading-relaxed">{t.heroSub}</p>
-                  <div className="mt-5 flex flex-wrap items-center gap-3">
-                    <label className="sk-btn-matcha inline-flex items-center gap-2 px-5 py-2.5 text-xs font-extrabold cursor-pointer">
-                      {uploadingCv ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
-                      {uploadingCv ? t.uploadingCv : t.uploadCvBtn}
+                  <p className="text-sm text-[#FAF7F2]/75 mt-4 max-w-2xl leading-relaxed font-light">
+                    {t.heroSub}
+                  </p>
+                  <div className="mt-8 flex flex-wrap items-center gap-3.5">
+                    <label className="lux-btn-gold inline-flex items-center gap-2 px-6 py-3 text-xs font-semibold cursor-pointer">
+                      {uploadingCv ? (
+                        <Loader2 strokeWidth={1.25} className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <FileUp strokeWidth={1.25} className="w-3.5 h-3.5" />
+                      )}
+                      <span>{uploadingCv ? t.uploadingCv : t.uploadCvBtn}</span>
                       <input type="file" accept=".pdf,.txt,.md" onChange={handleUploadCvFile} className="hidden" />
                     </label>
                     {!cvText && sampleCv && (
                       <button
                         onClick={() => handleSaveProfile(sampleCv.text)}
-                        className="sk-btn-cream inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold cursor-pointer"
+                        className="lux-btn-hero-outline inline-flex items-center gap-2 px-6 py-3 text-xs font-medium cursor-pointer"
                       >
-                        <Sparkles className="w-3.5 h-3.5 text-[#5B2A4E]" />
-                        {t.loadSampleCv}
+                        <span>{t.loadSampleCv}</span>
                       </button>
                     )}
                   </div>
                 </section>
 
-                {/* Auto-Recommended Jobs Matched to Your CV */}
-                <section className="sk-card p-5 sm:p-6 space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
+                {/* Curated Matches for Your Profile */}
+                <section className="space-y-5">
+                  <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#0E1A2B]/10 pb-3">
                     <div>
-                      <h2 className="text-base font-extrabold text-[#2E1A2B] flex items-center gap-2">
-                        <span className="sk-led sk-led-matcha" />
-                        {t.recommendedTitle}
-                      </h2>
-                      <p className="text-xs text-[#5B2A4E] mt-0.5">
+                      <p className="lux-micro text-[#967738]">{t.recommendedTitle}</p>
+                      <p className="text-xs text-[#525B69] mt-1">
                         {t.recommendedSub}
-                        {recsMeta.keywords?.length > 0 && ` (${recsMeta.keywords.join(', ')})`}
+                        {recsMeta.keywords?.length > 0 && `  —  ${recsMeta.keywords.join(', ')}`}
                       </p>
                     </div>
                     {cvText && (
                       <button
                         disabled={loadingRecs}
                         onClick={fetchRecommendations}
-                        className="sk-btn-cream inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold cursor-pointer"
+                        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0E1A2B] hover:text-[#967738] cursor-pointer disabled:opacity-40"
                       >
-                        <RefreshCw className={`w-3.5 h-3.5 text-[#5B2A4E] ${loadingRecs ? 'animate-spin' : ''}`} />
-                        {loadingRecs ? t.loadingRecs : t.refreshRecs}
+                        <RefreshCw strokeWidth={1.25} className={`w-3.5 h-3.5 ${loadingRecs ? 'animate-spin' : ''}`} />
+                        <span>{loadingRecs ? t.loadingRecs : t.refreshRecs}</span>
                       </button>
                     )}
                   </div>
 
-                  <hr className="sk-groove" />
-
                   {!cvText ? (
-                    <div className="sk-inset p-6 text-center text-xs font-semibold text-[#5B2A4E]">
+                    <div className="lux-inset p-8 text-center text-xs text-[#525B69]">
                       {t.noRecsYet}
                     </div>
                   ) : loadingRecs ? (
-                    <div className="flex items-center gap-2 text-xs font-bold text-[#5B2A4E] py-4">
-                      <Loader2 className="w-4 h-4 animate-spin" />
+                    <div className="flex items-center gap-2 text-xs text-[#525B69] py-6">
+                      <Loader2 strokeWidth={1.25} className="w-4 h-4 animate-spin text-[#C5A562]" />
                       {t.loadingRecs}
                     </div>
                   ) : recsMeta.error ? (
-                    <p className="text-xs font-semibold text-[#5F1B33] bg-[#F6E9EE] border border-[#D4AEBC] rounded-xl p-3">
-                      {recsMeta.error}
-                    </p>
+                    <p className="text-xs lux-pill-medium p-4 rounded-[2px]">{recsMeta.error}</p>
                   ) : recs.length === 0 ? (
-                    <p className="sk-inset text-xs text-[#5B2A4E] p-3">{t.noJobsFound}</p>
+                    <p className="lux-inset text-xs text-[#525B69] p-4">{t.noJobsFound}</p>
                   ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                       {recs.map((job) => (
-                        <div key={job.id} className="sk-tile p-4 flex flex-col justify-between gap-3">
-                          <div className="space-y-2">
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              <span className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full sk-pill-plum">
-                                {job.matchScore}% Match
+                        <article key={job.id} className="lux-card p-6 flex flex-col justify-between gap-5">
+                          <div className="space-y-3">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className={`text-[11px] font-medium px-2.5 py-0.5 rounded-[2px] ${RISK_PILL[job.preRisk] || RISK_PILL.LOW}`}>
+                                {t.riskLevels[job.preRisk]}
                               </span>
-                              <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${RISK_BADGE_MAP[job.preRisk] || RISK_BADGE_MAP.LOW}`}>
-                                {t.preRiskLabel}: {t.riskLevels[job.preRisk]}
+                              <span className="font-wordmark text-xl font-semibold text-[#0E1A2B]">
+                                {job.matchScore}%
                               </span>
                             </div>
-                            <h3 className="text-sm font-extrabold text-[#2E1A2B] line-clamp-2">{job.title}</h3>
-                            <p className="text-xs font-medium text-[#5B2A4E]">{job.company} • {job.location}</p>
+                            <div>
+                              <h3 className="font-wordmark text-xl font-semibold text-[#0E1A2B] leading-snug line-clamp-2">
+                                {job.title}
+                              </h3>
+                              <p className="text-xs text-[#525B69] mt-1">
+                                {job.company} &nbsp;·&nbsp; {job.location}
+                              </p>
+                            </div>
                             {job.matchedSkills?.length > 0 && (
-                              <div className="flex flex-wrap gap-1 pt-0.5">
+                              <div className="flex flex-wrap gap-1.5 pt-1">
                                 {job.matchedSkills.slice(0, 4).map((s) => (
-                                  <span key={s} className="text-[10px] font-bold px-2 py-0.5 rounded-full sk-pill-matcha">
+                                  <span key={s} className="text-[11px] text-[#525B69] bg-[#F3EEE5] px-2 py-0.5 rounded-[2px]">
                                     {s}
                                   </span>
                                 ))}
@@ -467,41 +455,42 @@ export default function App() {
                           <button
                             disabled={analyzing}
                             onClick={() => runScan(job)}
-                            className="sk-btn-plum w-full px-3 py-2 text-xs font-bold cursor-pointer"
+                            className="lux-btn-outline w-full inline-flex items-center justify-center gap-2 py-2.5 text-xs font-medium cursor-pointer"
                           >
-                            {t.analyzeBtn}
+                            <span>{t.analyzeBtn}</span>
+                            <ArrowUpRight strokeWidth={1.25} className="w-3.5 h-3.5" />
                           </button>
-                        </div>
+                        </article>
                       ))}
                     </div>
                   )}
                 </section>
 
-                {/* Tactile 1-Click Demo Keycaps */}
-                <section className="space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <h2 className="text-sm font-extrabold text-[#2E1A2B] flex items-center gap-2">
-                      <Zap className="w-4 h-4 text-[#5B2A4E]" />
-                      {t.quickScenarios}
-                    </h2>
-                    <span className="text-[11px] font-bold sk-pill-cream px-2.5 py-0.5 rounded-full">{t.demoLabel}</span>
+                {/* Curated Judge Verification Scenarios */}
+                <section className="space-y-4">
+                  <div className="flex items-center justify-between gap-2 border-b border-[#0E1A2B]/10 pb-3">
+                    <p className="lux-micro text-[#967738]">{t.quickScenarios}</p>
+                    <span className="text-[11px] text-[#525B69]">{t.demoLabel}</span>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-                    {demoScenarios.map((sc) => (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    {demoScenarios.map((sc, idx) => (
                       <button
                         key={sc.id}
                         disabled={analyzing}
                         onClick={() => runScan(sc)}
-                        className="sk-btn-cream text-start p-4 cursor-pointer space-y-1.5"
+                        className="lux-card-soft hover:border-[#C5A562] hover:bg-white text-start p-5 transition cursor-pointer flex flex-col justify-between gap-3"
                       >
-                        <div className="flex items-center gap-2 text-[11px] font-extrabold text-[#5B2A4E]">
-                          <span className={SCENARIO_LED[sc.tone] || 'sk-led sk-led-matcha'} />
-                          {lang === 'ar' ? sc.badgeAr : sc.badgeEn}
+                        <div className="space-y-1.5">
+                          <span className="font-wordmark text-lg text-[#C5A562]">0{idx + 1}</span>
+                          <div className="font-medium text-sm text-[#0E1A2B]">
+                            {lang === 'ar' ? sc.labelAr : sc.labelEn}
+                          </div>
+                          <div className="text-xs text-[#525B69] truncate">{sc.company}</div>
                         </div>
-                        <div className="font-extrabold text-sm text-[#2E1A2B]">
-                          {lang === 'ar' ? sc.labelAr : sc.labelEn}
+                        <div className="text-[11px] text-[#967738] pt-2 border-t border-[#0E1A2B]/8 flex items-center justify-between">
+                          <span>{lang === 'ar' ? sc.badgeAr : sc.badgeEn}</span>
+                          <ArrowUpRight strokeWidth={1.25} className="w-3.5 h-3.5" />
                         </div>
-                        <div className="text-xs text-[#5B2A4E]/80 truncate">{sc.company}</div>
                       </button>
                     ))}
                   </div>
@@ -510,170 +499,159 @@ export default function App() {
             )}
 
             {analyzing && (
-              <div className="sk-matcha-well p-4 flex items-center gap-3 text-sm font-extrabold">
-                <Loader2 className="w-5 h-5 animate-spin text-[#2E1A2B]" />
+              <div className="lux-card p-5 flex items-center gap-3 text-xs font-medium text-[#0E1A2B]">
+                <Loader2 strokeWidth={1.25} className="w-4 h-4 animate-spin text-[#C5A562]" />
                 {t.analyzing}
               </div>
             )}
             {analyzeError && (
-              <div className="rounded-xl bg-[#F6E9EE] border border-[#C98DA2] p-4 text-sm font-semibold text-[#5F1B33]">
-                {analyzeError}
-              </div>
+              <div className="lux-pill-high p-4 text-xs rounded-[2px]">{analyzeError}</div>
             )}
 
-            {/* Two columns: Live Search + Manual Inspection */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div className="sk-card p-5 space-y-4">
+            {/* Two Columns: Live Role Search + Manual Inspection */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-7">
+              <section className="lux-card p-7 space-y-5">
                 <div>
-                  <h2 className="font-extrabold text-[#2E1A2B] text-base flex items-center gap-2">
-                    <Search className="w-4 h-4 text-[#5B2A4E]" />
-                    {t.searchTitle}
-                  </h2>
-                  {jobsSource && <p className="text-[11px] text-[#5B2A4E] mt-0.5">{jobsSource}</p>}
+                  <p className="lux-micro text-[#967738]">{t.searchTitle}</p>
+                  {jobsSource && <p className="text-[11px] text-[#525B69] mt-1">{jobsSource}</p>}
                 </div>
                 <form onSubmit={handleSearchJobs} className="flex gap-2.5">
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder={t.searchPlaceholder}
-                    className="sk-input flex-1 px-3.5 py-2 text-sm"
-                  />
+                  <div className="relative flex-1">
+                    <Search strokeWidth={1.25} className="w-3.5 h-3.5 text-[#525B69] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder={t.searchPlaceholder}
+                      className="lux-input w-full ps-9 pe-3 py-2.5 text-sm"
+                    />
+                  </div>
                   <button
                     type="submit"
                     disabled={searching}
-                    className="sk-btn-plum px-5 py-2 text-sm font-bold cursor-pointer"
+                    className="lux-btn-navy px-5 py-2.5 text-xs font-medium cursor-pointer"
                   >
                     {searching ? t.searching : t.searchBtn}
                   </button>
                 </form>
 
-                {jobsError && (
-                  <p className="text-xs font-semibold text-[#5F1B33] bg-[#F6E9EE] border border-[#D4AEBC] rounded-xl p-3">
-                    {jobsError}
-                  </p>
-                )}
+                {jobsError && <p className="text-xs lux-pill-medium p-3 rounded-[2px]">{jobsError}</p>}
 
-                <div className="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
+                <div className="divide-y divide-[#0E1A2B]/8 max-h-[380px] overflow-y-auto">
                   {jobs.length === 0 && !searching && jobsSource && !jobsError && (
-                    <p className="sk-inset text-xs text-[#5B2A4E] p-3">{t.noJobsFound}</p>
+                    <p className="text-xs text-[#525B69] py-4">{t.noJobsFound}</p>
                   )}
                   {jobs.map((job) => (
-                    <div key={job.id} className="sk-tile p-3.5 flex flex-col gap-2">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <h3 className="text-sm font-extrabold text-[#2E1A2B] truncate">{job.title}</h3>
-                          <p className="text-xs text-[#5B2A4E]">
-                            {job.company} • {job.location}
-                          </p>
-                        </div>
-                        {job.url && (
-                          <a href={job.url} target="_blank" rel="noreferrer" className="sk-btn-cream p-1.5">
-                            <ExternalLink className="w-3.5 h-3.5 text-[#5B2A4E]" />
-                          </a>
-                        )}
+                    <div key={job.id} className="py-3.5 flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <h3 className="text-sm font-medium text-[#0E1A2B] truncate">{job.title}</h3>
+                        <p className="text-xs text-[#525B69] mt-0.5 truncate">
+                          {job.company} &nbsp;·&nbsp; {job.location}
+                        </p>
                       </div>
                       <button
                         disabled={analyzing}
                         onClick={() => runScan(job)}
-                        className="sk-btn-matcha self-start px-3.5 py-1.5 text-xs font-extrabold cursor-pointer"
+                        className="lux-btn-outline shrink-0 px-3 py-1.5 text-xs font-medium cursor-pointer"
                       >
                         {t.analyzeBtn}
                       </button>
                     </div>
                   ))}
                 </div>
-              </div>
+              </section>
 
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
                   runScan({ ...manual, isSimulated: false });
                 }}
-                className="sk-card p-5 space-y-3"
+                className="lux-card p-7 space-y-4"
               >
-                <h2 className="font-extrabold text-[#2E1A2B] text-base flex items-center gap-2">
-                  <Shield className="w-4 h-4 text-[#5B2A4E]" />
-                  {t.pasteTitle}
-                </h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <p className="lux-micro text-[#967738]">{t.pasteTitle}</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div>
-                    <label className="block text-xs font-bold text-[#5B2A4E] mb-1">{t.companyLabel}</label>
+                    <label className="block text-[11px] font-medium text-[#525B69] mb-1.5">{t.companyLabel}</label>
                     <input
                       value={manual.company}
                       onChange={(e) => setManual({ ...manual, company: e.target.value })}
-                      className="sk-input w-full px-3 py-2 text-sm"
+                      className="lux-input w-full px-3 py-2 text-sm"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#5B2A4E] mb-1">{t.roleLabel}</label>
+                    <label className="block text-[11px] font-medium text-[#525B69] mb-1.5">{t.roleLabel}</label>
                     <input
                       value={manual.title}
                       onChange={(e) => setManual({ ...manual, title: e.target.value })}
-                      className="sk-input w-full px-3 py-2 text-sm"
+                      className="lux-input w-full px-3 py-2 text-sm"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#5B2A4E] mb-1">{t.urlLabel}</label>
+                    <label className="block text-[11px] font-medium text-[#525B69] mb-1.5">{t.urlLabel}</label>
                     <input
                       value={manual.url}
                       onChange={(e) => setManual({ ...manual, url: e.target.value })}
                       placeholder="https://..."
-                      className="sk-input w-full px-3 py-2 text-sm"
+                      className="lux-input w-full px-3 py-2 text-sm"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#5B2A4E] mb-1">{t.emailLabel}</label>
+                    <label className="block text-[11px] font-medium text-[#525B69] mb-1.5">{t.emailLabel}</label>
                     <input
                       value={manual.contactEmail}
                       onChange={(e) => setManual({ ...manual, contactEmail: e.target.value })}
                       placeholder="careers@company.com"
-                      className="sk-input w-full px-3 py-2 text-sm"
+                      className="lux-input w-full px-3 py-2 text-sm"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-[#5B2A4E] mb-1">{t.descLabel}</label>
+                  <label className="block text-[11px] font-medium text-[#525B69] mb-1.5">{t.descLabel}</label>
                   <textarea
                     required
-                    rows={5}
+                    rows={4}
                     value={manual.description}
                     onChange={(e) => setManual({ ...manual, description: e.target.value })}
                     placeholder={t.descPlaceholder}
-                    className="sk-input w-full px-3 py-2 text-sm"
+                    className="lux-input w-full px-3 py-2.5 text-sm"
                   />
                 </div>
                 <button
                   type="submit"
                   disabled={analyzing}
-                  className="sk-btn-matcha w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-extrabold cursor-pointer"
+                  className="lux-btn-navy w-full inline-flex items-center justify-center gap-2 py-3 text-xs font-medium cursor-pointer"
                 >
-                  <Shield className="w-4 h-4" />
-                  {analyzing ? t.analyzing : t.runScan}
+                  <span>{analyzing ? t.analyzing : t.runScan}</span>
+                  <ArrowUpRight strokeWidth={1.25} className="w-3.5 h-3.5 text-[#C5A562]" />
                 </button>
               </form>
             </div>
           </>
         )}
 
-        {/* TAB 2: PROFILE & CV */}
+        {/* TAB 2: DOSSIER & CV */}
         {tab === 'profile' && (
-          <div className="sk-card p-6 max-w-3xl space-y-4">
-            <div className="flex flex-wrap items-start justify-between gap-3">
+          <section className="lux-card p-8 max-w-3xl space-y-6">
+            <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <h1 className="text-xl font-extrabold text-[#2E1A2B]">{t.profileTitle}</h1>
-                <p className="text-xs text-[#5B2A4E] mt-1">{t.profileSub}</p>
+                <p className="lux-micro text-[#967738]">{t.nav.profile}</p>
+                <h1 className="font-wordmark text-3xl font-semibold text-[#0E1A2B] mt-1">{t.profileTitle}</h1>
+                <p className="text-xs text-[#525B69] mt-1">{t.profileSub}</p>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <label className="sk-btn-matcha inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-extrabold cursor-pointer">
-                  {uploadingCv ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
-                  {uploadingCv ? t.uploadingCv : t.uploadCvBtn}
+              <div className="flex flex-wrap gap-2.5">
+                <label className="lux-btn-gold inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold cursor-pointer">
+                  {uploadingCv ? (
+                    <Loader2 strokeWidth={1.25} className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <FileUp strokeWidth={1.25} className="w-3.5 h-3.5" />
+                  )}
+                  <span>{uploadingCv ? t.uploadingCv : t.uploadCvBtn}</span>
                   <input type="file" accept=".pdf,.txt,.md" onChange={handleUploadCvFile} className="hidden" />
                 </label>
                 {sampleCv && (
                   <button
                     onClick={() => handleSaveProfile(sampleCv.text)}
-                    className="sk-btn-cream px-3.5 py-2 text-xs font-bold cursor-pointer"
+                    className="lux-btn-outline px-4 py-2.5 text-xs font-medium cursor-pointer"
                   >
                     {t.loadSampleCv}
                   </button>
@@ -681,114 +659,115 @@ export default function App() {
               </div>
             </div>
 
-            <hr className="sk-groove" />
+            <hr className="lux-rule" />
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="block text-xs font-bold text-[#5B2A4E] mb-1">{t.targetRole}</label>
+                <label className="block text-[11px] font-medium text-[#525B69] mb-1.5">{t.targetRole}</label>
                 <input
                   value={preferences.targetRole}
                   onChange={(e) => setPreferences({ ...preferences, targetRole: e.target.value })}
-                  className="sk-input w-full px-3 py-2 text-sm"
+                  className="lux-input w-full px-3 py-2 text-sm"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-[#5B2A4E] mb-1">{t.prefLocation}</label>
+                <label className="block text-[11px] font-medium text-[#525B69] mb-1.5">{t.prefLocation}</label>
                 <input
                   value={preferences.location}
                   onChange={(e) => setPreferences({ ...preferences, location: e.target.value })}
-                  className="sk-input w-full px-3 py-2 text-sm"
+                  className="lux-input w-full px-3 py-2 text-sm"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-[#5B2A4E] mb-1">{t.minSalary}</label>
+                <label className="block text-[11px] font-medium text-[#525B69] mb-1.5">{t.minSalary}</label>
                 <input
                   value={preferences.minSalary}
                   onChange={(e) => setPreferences({ ...preferences, minSalary: e.target.value })}
                   placeholder="$1,500 / mo"
-                  className="sk-input w-full px-3 py-2 text-sm"
+                  className="lux-input w-full px-3 py-2 text-sm"
                 />
               </div>
             </div>
 
-            <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#2E1A2B] cursor-pointer">
+            <label className="inline-flex items-center gap-2 text-xs text-[#0E1A2B] cursor-pointer">
               <input
                 type="checkbox"
                 checked={preferences.remoteOnly}
                 onChange={(e) => setPreferences({ ...preferences, remoteOnly: e.target.checked })}
-                className="accent-[#5B2A4E]"
+                className="accent-[#0E1A2B]"
               />
               <span>{t.remoteOnly}</span>
             </label>
 
             <div>
-              <label className="block text-xs font-bold text-[#2E1A2B] mb-1">{t.cvLabel}</label>
+              <label className="block text-[11px] font-medium text-[#525B69] mb-1.5">{t.cvLabel}</label>
               <textarea
                 rows={10}
                 value={cvText}
                 onChange={(e) => setCvText(e.target.value)}
                 placeholder="Paste your CV skills, experience, and education…"
-                className="sk-input w-full px-3.5 py-2.5 text-sm"
+                className="lux-input w-full px-4 py-3 text-sm leading-relaxed"
               />
             </div>
 
-            <div className="flex items-center gap-3">
-              <button onClick={() => handleSaveProfile()} className="sk-btn-plum px-5 py-2.5 text-sm font-bold cursor-pointer">
+            <div className="flex items-center gap-4">
+              <button onClick={() => handleSaveProfile()} className="lux-btn-navy px-6 py-2.5 text-xs font-medium cursor-pointer">
                 {t.saveProfile}
               </button>
               {profileSavedMsg && (
-                <span className="text-xs font-bold text-[#2E1A2B] sk-matcha-well px-3 py-1 flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
+                <span className="text-xs text-[#1F4E3D] inline-flex items-center gap-1.5">
+                  <Check strokeWidth={1.5} className="w-3.5 h-3.5" />
                   {profileSavedMsg}
                 </span>
               )}
             </div>
-            <p className="sk-inset text-xs text-[#5B2A4E] p-3.5">{t.privacyNote}</p>
-          </div>
+            <p className="text-xs text-[#525B69] border-t border-[#0E1A2B]/8 pt-4">{t.privacyNote}</p>
+          </section>
         )}
 
-        {/* TAB 3: APPLICATION TRACKER */}
+        {/* TAB 3: APPLICATION LEDGER */}
         {tab === 'tracker' && (
-          <div className="sk-card p-6 space-y-4">
+          <section className="lux-card p-8 space-y-5">
             <div>
-              <h1 className="text-xl font-extrabold text-[#2E1A2B]">{t.trackerTitle}</h1>
-              <p className="text-xs text-[#5B2A4E] mt-1">{t.trackerSub}</p>
+              <p className="lux-micro text-[#967738]">{t.nav.tracker}</p>
+              <h1 className="font-wordmark text-3xl font-semibold text-[#0E1A2B] mt-1">{t.trackerTitle}</h1>
+              <p className="text-xs text-[#525B69] mt-1">{t.trackerSub}</p>
             </div>
-            <hr className="sk-groove" />
+            <hr className="lux-rule" />
             {applications.length === 0 ? (
-              <div className="sk-inset p-8 text-center text-sm font-semibold text-[#5B2A4E]">
+              <div className="lux-inset p-10 text-center text-xs text-[#525B69]">
                 {t.emptyTracker}
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-[#CFC4AD] text-xs font-bold text-[#5B2A4E]">
+                    <tr className="border-b border-[#0E1A2B]/12 text-[#525B69]">
                       {t.trackerCols.map((col) => (
-                        <th key={col} className="py-2.5 px-2 text-start">{col}</th>
+                        <th key={col} className="py-3 px-2 text-start lux-micro font-medium">{col}</th>
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#DFD6C3]">
+                  <tbody className="divide-y divide-[#0E1A2B]/8">
                     {applications.map((appItem) => (
                       <tr key={appItem.id}>
-                        <td className="py-3 px-2">
-                          <div className="font-extrabold text-[#2E1A2B]">{appItem.title}</div>
-                          <div className="text-xs text-[#5B2A4E]">{appItem.company}</div>
+                        <td className="py-4 px-2">
+                          <div className="font-medium text-[#0E1A2B]">{appItem.title}</div>
+                          <div className="text-xs text-[#525B69]">{appItem.company}</div>
                         </td>
-                        <td className="py-3 px-2">
-                          <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${RISK_BADGE_MAP[appItem.riskLevel] || RISK_BADGE_MAP.INSUFFICIENT_EVIDENCE}`}>
+                        <td className="py-4 px-2">
+                          <span className={`px-2.5 py-0.5 rounded-[2px] text-[11px] font-medium ${RISK_PILL[appItem.riskLevel] || RISK_PILL.INSUFFICIENT_EVIDENCE}`}>
                             {t.riskLevels[appItem.riskLevel]}
                           </span>
                         </td>
-                        <td className="py-3 px-2 text-xs font-bold text-[#2E1A2B]">
+                        <td className="py-4 px-2 font-wordmark text-lg text-[#0E1A2B]">
                           {appItem.matchScore !== null && appItem.matchScore !== undefined ? `${appItem.matchScore}%` : '—'}
                         </td>
-                        <td className="py-3 px-2">
+                        <td className="py-4 px-2">
                           <select
                             value={appItem.status}
                             onChange={(e) => handleUpdateStatus(appItem.id, e.target.value)}
-                            className="sk-input px-2.5 py-1.5 text-xs font-semibold"
+                            className="lux-input px-2.5 py-1.5 text-xs"
                           >
                             {Object.entries(t.statusLabels).map(([k, v]) => (
                               <option key={k} value={k}>{v}</option>
@@ -801,18 +780,19 @@ export default function App() {
                 </table>
               </div>
             )}
-          </div>
+          </section>
         )}
 
-        {/* TAB 4: BEHIND THE SCREEN */}
+        {/* TAB 4: AUDIT TRAIL & TELEMETRY */}
         {tab === 'trace' && (
-          <div className="space-y-5">
-            <div className="sk-plum-panel p-6">
-              <h1 className="text-xl font-extrabold text-[#F3EFE6]">{t.traceTitle}</h1>
-              <p className="text-xs text-[#DDE5A0]/90 mt-1">{t.traceSub}</p>
+          <div className="space-y-7">
+            <section className="lux-hero p-8">
+              <p className="lux-micro text-[#C5A562]">{t.nav.trace}</p>
+              <h1 className="font-wordmark text-3xl font-semibold text-[#FAF7F2] mt-1">{t.traceTitle}</h1>
+              <p className="text-xs text-[#FAF7F2]/70 mt-1">{t.traceSub}</p>
 
               {metricsData.metrics && (
-                <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 mt-5">
+                <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-4 mt-7 pt-6 border-t border-[#FAF7F2]/12">
                   {[
                     [t.metricsLabels.runs, metricsData.metrics.totalRuns],
                     [t.metricsLabels.scams, metricsData.metrics.scamsBlocked],
@@ -822,70 +802,70 @@ export default function App() {
                     [t.metricsLabels.avgMs, `${metricsData.metrics.avgDurationMs} ms`],
                     [t.metricsLabels.avgCost, `$${metricsData.metrics.avgCostUsd.toFixed(4)}`],
                   ].map(([lbl, val]) => (
-                    <div key={lbl} className="rounded-xl bg-[#2E1A2B]/80 border border-[#F3EFE6]/15 p-3 shadow-inner">
-                      <div className="text-[11px] text-[#DDE5A0]/80">{lbl}</div>
-                      <div dir="ltr" className="text-lg font-extrabold text-[#F3EFE6] mt-0.5 text-start">{val}</div>
+                    <div key={lbl}>
+                      <div className="text-[11px] text-[#C5A562]/90">{lbl}</div>
+                      <div dir="ltr" className="font-wordmark text-2xl font-medium text-[#FAF7F2] mt-1 text-start">{val}</div>
                     </div>
                   ))}
                 </div>
               )}
-            </div>
+            </section>
 
-            <div className="sk-card p-6">
-              <h2 className="font-extrabold text-[#2E1A2B] text-sm mb-3 flex items-center gap-2">
-                <Lock className="w-4 h-4 text-[#5B2A4E]" />
+            <section className="lux-card p-8">
+              <p className="lux-micro text-[#967738] mb-5 flex items-center gap-2">
+                <Lock strokeWidth={1.25} className="w-3.5 h-3.5" />
                 {t.safeguardsTitle}
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {t.safeguards.map(([title, desc]) => (
-                  <div key={title} className="sk-matcha-well p-3.5">
-                    <div className="font-extrabold text-[#2E1A2B] flex items-center gap-1.5">
-                      <span className="sk-led sk-led-matcha" />
-                      {title}
-                    </div>
-                    <div className="text-[#2E1A2B]/85 mt-1">{desc}</div>
+                  <div key={title} className="border-t border-[#C5A562]/45 pt-3">
+                    <div className="text-xs font-semibold text-[#0E1A2B]">{title}</div>
+                    <div className="text-xs text-[#525B69] mt-1 leading-relaxed">{desc}</div>
                   </div>
                 ))}
               </div>
-            </div>
+            </section>
 
-            <div className="sk-card p-6 space-y-4">
+            <section className="lux-card p-8 space-y-5">
               {metricsData.traces.length === 0 ? (
-                <p className="sk-inset text-sm font-semibold text-[#5B2A4E] text-center py-6">{t.emptyTrace}</p>
+                <p className="lux-inset text-xs text-[#525B69] text-center py-8">{t.emptyTrace}</p>
               ) : (
                 metricsData.traces.map((tr) => (
-                  <div key={tr.runId} className="sk-tile p-4 space-y-2.5">
+                  <div key={tr.runId} className="border-b border-[#0E1A2B]/10 pb-5 last:border-0 last:pb-0 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${RISK_BADGE_MAP[tr.riskLevel] || RISK_BADGE_MAP.INSUFFICIENT_EVIDENCE}`}>
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <span className={`px-2.5 py-0.5 rounded-[2px] text-[11px] font-medium ${RISK_PILL[tr.riskLevel] || RISK_PILL.INSUFFICIENT_EVIDENCE}`}>
                           {t.riskLevels[tr.riskLevel]}
                         </span>
-                        <span className="font-extrabold text-sm text-[#2E1A2B]">{tr.title}</span>
-                        <span className="text-xs text-[#5B2A4E]">— {tr.company}</span>
+                        <span className="font-wordmark text-lg font-semibold text-[#0E1A2B]">{tr.title}</span>
+                        <span className="text-xs text-[#525B69]">— {tr.company}</span>
                       </div>
-                      <span dir="ltr" className="text-[11px] font-mono text-[#5B2A4E] font-semibold">
-                        Turns: {tr.executionMeta.turnsUsed}/{tr.executionMeta.maxTurns} · {tr.executionMeta.durationMs}ms · {tr.executionMeta.mode}
+                      <span dir="ltr" className="text-[11px] font-mono text-[#525B69]">
+                        {tr.executionMeta.turnsUsed}/{tr.executionMeta.maxTurns} turns · {tr.executionMeta.durationMs}ms · {tr.executionMeta.mode}
                       </span>
                     </div>
                     <div className="space-y-1.5">
                       {tr.trace.map((step) => (
-                        <div key={step.turn} className="sk-inset flex items-start gap-2 text-xs p-2.5">
-                          <span className="font-mono font-extrabold text-[#5B2A4E] shrink-0">#{step.turn}</span>
-                          <code className="font-bold text-[#2E1A2B] shrink-0">{step.tool}</code>
-                          <span className="text-[#5B2A4E]">{step.summary}</span>
+                        <div key={step.turn} className="flex items-start gap-3 text-xs py-1.5 border-s border-[#C5A562]/50 ps-3">
+                          <span className="font-mono text-[#967738] shrink-0">0{step.turn}</span>
+                          <code className="font-medium text-[#0E1A2B] shrink-0">{step.tool}</code>
+                          <span className="text-[#525B69]">{step.summary}</span>
                         </div>
                       ))}
                     </div>
                   </div>
                 ))
               )}
-            </div>
+            </section>
           </div>
         )}
       </main>
 
-      <footer className="border-t border-[#D4C9B2] bg-[#EFE9DC] py-4 px-4 text-center text-xs font-semibold text-[#5B2A4E]">
-        {t.brand} — {t.tagline} · {t.honestBadge}
+      <footer className="border-t border-[#0E1A2B]/10 bg-[#FAF7F2] py-8 px-6">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+          <Wordmark size="text-xl" />
+          <p className="text-[11px] text-[#525B69]">{t.honestBadge}</p>
+        </div>
       </footer>
     </div>
   );

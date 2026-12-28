@@ -104,7 +104,7 @@ export async function searchJobs({ query = '', limit = 8 } = {}) {
     const url = q
       ? `https://remotive.com/api/remote-jobs?search=${encodeURIComponent(q)}&limit=${safeLimit}`
       : `https://remotive.com/api/remote-jobs?limit=${safeLimit}`;
-    const res = await withTimeout(fetch(url, { headers: { 'User-Agent': 'JobShield-Demo/1.0' } }), 6000);
+    const res = await withTimeout(fetch(url, { headers: { 'User-Agent': 'JobGuardAI-Demo/1.0' } }), 6000);
     if (res.ok) {
       const data = await res.json();
       const jobs = (data.jobs || []).slice(0, safeLimit).map((j) => ({
@@ -133,7 +133,7 @@ export async function searchJobs({ query = '', limit = 8 } = {}) {
   // 2. Arbeitnow public API fallback
   try {
     const res = await withTimeout(fetch('https://www.arbeitnow.com/api/job-board-api', {
-      headers: { 'User-Agent': 'JobShield-Demo/1.0' },
+      headers: { 'User-Agent': 'JobGuardAI-Demo/1.0' },
     }), 6000);
     if (res.ok) {
       const data = await res.json();
@@ -371,7 +371,7 @@ export async function verifyDomainAndSecurity(parsed) {
     // Check 5: Real Passive RDAP Domain Age lookup
     try {
       const res = await withTimeout(fetch(`https://rdap.org/domain/${encodeURIComponent(checkDomain)}`, {
-        headers: { 'User-Agent': 'JobShield-Demo/1.0' },
+        headers: { 'User-Agent': 'JobGuardAI-Demo/1.0' },
       }), 4000);
       if (res.ok) {
         const rdap = await res.json();

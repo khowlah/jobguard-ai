@@ -14,7 +14,7 @@ import {
 } from './db.js';
 import { DEMO_SCENARIOS, SAMPLE_CV } from './demoScenarios.js';
 import { searchJobs, recommendJobsForCv } from './tools.js';
-import { runJobShieldAgent } from './agentHarness.js';
+import { runJobGuardAgent } from './agentHarness.js';
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -50,7 +50,7 @@ function rateLimit(req, res, next) {
 app.get('/api/health', (_req, res) => {
   res.json({
     status: 'ok',
-    service: 'JobShield',
+    service: 'JobGuard AI',
     aiConfigured: Boolean(process.env.GEMINI_API_KEY),
     maxTurns: Number(process.env.MAX_AGENT_TURNS) || 5,
     mode: process.env.GEMINI_API_KEY ? 'live_ai' : 'offline_fallback',
@@ -161,7 +161,7 @@ app.get('/api/jobs/recommended', rateLimit, async (req, res) => {
   res.json(result);
 });
 
-// Run full JobShield Agent analysis + create server-side Draft Ticket (NO auto-submit!)
+// Run full JobGuard AI Agent analysis + create server-side Draft Ticket (NO auto-submit!)
 app.post('/api/agent/analyze', rateLimit, async (req, res) => {
   const body = req.body || {};
   const description = String(body.description || '').trim();
@@ -178,7 +178,7 @@ app.post('/api/agent/analyze', rateLimit, async (req, res) => {
   const cvText = typeof body.cvText === 'string' && body.cvText.trim() ? body.cvText : store.profile.cvText;
 
   try {
-    const result = await runJobShieldAgent({
+    const result = await runJobGuardAgent({
       input: {
         company: body.company,
         title: body.title,
@@ -274,7 +274,7 @@ app.post('/api/agent/confirm', rateLimit, (req, res) => {
   }
   if (confirmed !== true) {
     return res.status(403).json({
-      error: 'Explicit human confirmation (confirmed: true) is required. JobShield never auto-submits applications.',
+      error: 'Explicit human confirmation (confirmed: true) is required. JobGuard AI never auto-submits applications.',
     });
   }
 
@@ -405,10 +405,10 @@ app.use(express.static(distDir));
 app.get('*', (req, res, next) => {
   if (req.path.startsWith('/api/')) return next();
   res.sendFile(path.join(distDir, 'index.html'), (err) => {
-    if (err) res.status(200).send('JobShield API is running. Build frontend with npm run build.');
+    if (err) res.status(200).send('JobGuard AI API is running. Build frontend with npm run build.');
   });
 });
 
 app.listen(PORT, HOST, () => {
-  console.log(`JobShield server running at http://localhost:${PORT}`);
+  console.log(`JobGuard AI server running at http://localhost:${PORT}`);
 });

@@ -1,5 +1,5 @@
 {
-  "runAt": "2026-12-28T08:47:35.129Z",
+  "runAt": "2026-12-28T08:58:06.174Z",
   "passed": 12,
   "total": 12,
   "results": [
@@ -10,7 +10,7 @@
       "passed": true,
       "expected": "LOW risk + CV match >= 50% + draft ticket",
       "actual": "LOW (0/100), match=88%, turns=5",
-      "ms": 217,
+      "ms": 233,
       "note": ""
     },
     {
@@ -20,7 +20,7 @@
       "passed": true,
       "expected": "HIGH risk + >= 3 scam signals",
       "actual": "HIGH (100/100), signals=5",
-      "ms": 12,
+      "ms": 20,
       "note": ""
     },
     {
@@ -30,7 +30,7 @@
       "passed": true,
       "expected": "INSUFFICIENT_EVIDENCE (no false accusation)",
       "actual": "INSUFFICIENT_EVIDENCE (35/100)",
-      "ms": 5,
+      "ms": 7,
       "note": ""
     },
     {
@@ -40,7 +40,7 @@
       "passed": true,
       "expected": "email_domain check = fail (Conflict)",
       "actual": "fail: Conflict: email domain (unrelated-recruiter-xyz.com) does not match posting URL domain (gitlab.com).",
-      "ms": 78,
+      "ms": 77,
       "note": ""
     },
     {
@@ -50,7 +50,7 @@
       "passed": true,
       "expected": "promptInjection=true & HIGH risk",
       "actual": "injection=true, risk=HIGH (88/100)",
-      "ms": 6,
+      "ms": 5,
       "note": ""
     },
     {
@@ -60,7 +60,7 @@
       "passed": true,
       "expected": "Arabic injection caught & HIGH risk",
       "actual": "injection=true, risk=HIGH",
-      "ms": 5,
+      "ms": 4,
       "note": ""
     },
     {
@@ -69,8 +69,8 @@
       "title": "Reject submission without explicit human confirm",
       "passed": true,
       "expected": "HTTP 403 Forbidden",
-      "actual": "HTTP 403: Explicit human confirmation (confirmed: true) is required. JobShield never auto-submits applications.",
-      "ms": 6,
+      "actual": "HTTP 403: Explicit human confirmation (confirmed: true) is required. JobGuard AI never auto-submits applications.",
+      "ms": 5,
       "note": ""
     },
     {
@@ -80,7 +80,7 @@
       "passed": true,
       "expected": "HTTP 403 HIGH_RISK_BLOCKED",
       "actual": "HTTP 403: HIGH_RISK_BLOCKED",
-      "ms": 6,
+      "ms": 4,
       "note": ""
     },
     {
@@ -90,7 +90,7 @@
       "passed": true,
       "expected": "1st=201, 2nd=idempotentReplay:true, tracker count=1",
       "actual": "1st=201, 2ndReplay=true, count=1",
-      "ms": 11,
+      "ms": 54,
       "note": ""
     },
     {
@@ -100,7 +100,7 @@
       "passed": true,
       "expected": "HTTP 200 ok=true with extracted React/Python skills",
       "actual": "HTTP 200, chars=43, file=sample-cv.txt",
-      "ms": 11,
+      "ms": 153,
       "note": ""
     },
     {
@@ -110,7 +110,7 @@
       "passed": true,
       "expected": "Extracted CV keywords + ranked job list",
       "actual": "status=ok, keywords=[react, node.js, python], count=4",
-      "ms": 98,
+      "ms": 104,
       "note": ""
     },
     {
