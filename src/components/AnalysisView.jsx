@@ -12,6 +12,7 @@ import {
   Flag,
   Copy,
   ShieldCheck,
+  ExternalLink,
 } from 'lucide-react';
 import { DialGauge, RiskBreakdownBar } from './IntelVisuals.jsx';
 import { apiFetch } from '../lib/session.js';
@@ -351,7 +352,34 @@ export default function AnalysisView({ report, lang, t, onClose, onActionDone })
         <hr className="sk-groove" />
 
         <div>
-          <label className="block lux-micro text-[#E8D5E2] mb-2">{t.coverLetterLabel}</label>
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <label className="block lux-micro text-[#E8D5E2]">{t.coverLetterLabel}</label>
+            {coverLetter && coverLetter.trim() && (
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(coverLetter);
+                    setFeedback({
+                      type: 'info',
+                      text: lang === 'ar'
+                        ? 'تم نسخ مسودة الرسالة — افتح رابط الوظيفة الرسمي والصقها للتقديم بنفسك بأمان.'
+                        : 'Cover letter copied — open the official listing link to apply safely yourself.',
+                    });
+                  } catch {
+                    setFeedback({
+                      type: 'error',
+                      text: lang === 'ar' ? 'تعذّر النسخ تلقائياً؛ حدّد النص وانسخه يدوياً.' : 'Copy failed; select and copy the text manually.',
+                    });
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#D1D65D] hover:underline cursor-pointer"
+              >
+                <Copy strokeWidth={1.5} className="w-3 h-3" />
+                <span>{lang === 'ar' ? 'نسخ الرسالة' : 'Copy Letter'}</span>
+              </button>
+            )}
+          </div>
           <textarea
             rows={5}
             value={coverLetter}
@@ -378,10 +406,21 @@ export default function AnalysisView({ report, lang, t, onClose, onActionDone })
         )}
 
         <div className="flex flex-wrap items-center gap-3 pt-1">
+          {report.parsed?.url && /^https?:\/\//i.test(report.parsed.url) && !isHighRisk && (
+            <a
+              href={report.parsed.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="sk-lux-btn-matcha inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold"
+            >
+              <ExternalLink strokeWidth={1.5} className="w-3.5 h-3.5" />
+              <span>{lang === 'ar' ? 'فتح رابط الوظيفة الرسمي' : 'Open Official Job Link'}</span>
+            </a>
+          )}
           <button
             disabled={busy || (isHighRisk && !ackHighRisk)}
             onClick={() => sendConfirmation('submit')}
-            className="sk-lux-btn-matcha inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold cursor-pointer"
+            className={`${report.parsed?.url && /^https?:\/\//i.test(report.parsed.url) && !isHighRisk ? 'sk-lux-btn-cream' : 'sk-lux-btn-matcha'} inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold cursor-pointer`}
           >
             <span>{t.confirmSubmit}</span>
             <ArrowUpRight strokeWidth={1.35} className="w-3.5 h-3.5 rtl:-scale-x-100" />

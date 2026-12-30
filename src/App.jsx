@@ -1348,6 +1348,17 @@ export default function App() {
                           <td className="py-4 px-2">
                             <div className="font-semibold text-[#F2EEE5]">{appItem.title}</div>
                             <div className="text-xs text-[#C7AD74]">{appItem.company}</div>
+                            {appItem.url && /^https?:\/\//i.test(appItem.url) && appItem.riskLevel !== 'HIGH' && (
+                              <a
+                                href={appItem.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 text-[11px] text-[#D1D65D] hover:underline mt-1"
+                              >
+                                <ExternalLink strokeWidth={1.5} className="w-3 h-3" />
+                                <span>{lang === 'ar' ? 'فتح رابط الوظيفة' : 'Open job link'}</span>
+                              </a>
+                            )}
                           </td>
                           <td className="py-4 px-2">
                             <span className={`inline-block px-2.5 py-0.5 text-[11px] font-medium ${RISK_PILL[appItem.riskLevel] || RISK_PILL.INSUFFICIENT_EVIDENCE}`}>
