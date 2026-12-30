@@ -549,12 +549,12 @@ export default function App() {
               </div>
             ) : (
               <>
-                {/* ─── HERO BAND: Full-Bleed Expressive Typography + Orbital Reticle ─── */}
+                {/* ─── HERO BAND: Clear Self-Description + 3-Step Start Guide + Orbital Reticle ─── */}
                 <section className="band-hero relative overflow-hidden">
-                  <div className="max-w-6xl mx-auto px-5 sm:px-8 py-10 sm:py-16 lg:py-20">
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+                  <div className="max-w-6xl mx-auto px-5 sm:px-8 py-8 sm:py-12 lg:py-14">
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 items-center">
                       {/* Expressive Editorial Headline Column */}
-                      <div className="lg:col-span-7 space-y-6 sm:space-y-7 animate-editorial-in">
+                      <div className="lg:col-span-7 space-y-5 animate-editorial-in">
                         <div className="flex flex-wrap items-center gap-3 text-[10.5px] text-[#F2EEE5]/72">
                           <span className="sk-live-ring">
                             <span className="sk-pearl sk-pearl-matcha" />
@@ -563,35 +563,45 @@ export default function App() {
                         </div>
 
                         {lang === 'ar' ? (
-                          <h1 className="font-editorial text-[2.3rem] sm:text-5xl lg:text-[4.15rem] font-semibold leading-[1.24] text-[#F2EEE5]">
+                          <h1 className="font-editorial text-[2.2rem] sm:text-5xl lg:text-[3.8rem] font-semibold leading-[1.22] text-[#F2EEE5]">
                             قيّم كل فرصة
                             <br />
                             <span className="text-[#D1D65D]">قبل أن تغادر</span>
-                            <br />
-                            سيرتك الذاتية.
+                            {' '}سيرتك الذاتية.
                           </h1>
                         ) : (
-                          <h1 className="font-editorial text-[2.85rem] sm:text-6xl lg:text-[4.7rem] font-semibold leading-[1.02] text-[#F2EEE5]">
+                          <h1 className="font-editorial text-[2.5rem] sm:text-5xl lg:text-[4.15rem] font-semibold leading-[1.05] text-[#F2EEE5]">
                             Inspect every role
                             <br />
-                            <span className="text-[#D1D65D]">before</span> your CV
-                            <br />
-                            leaves your desk.
+                            <span className="text-[#D1D65D]">before</span> your CV leaves your desk.
                           </h1>
                         )}
 
-                        <p className="text-sm sm:text-base text-[#F2EEE5]/76 max-w-lg leading-relaxed">
+                        <p className="text-sm sm:text-base text-[#F2EEE5]/82 max-w-xl leading-relaxed">
                           {lang === 'ar'
-                            ? 'فحص سلمي للنطاقات، كشف الاحتيال وحقن الأوامر، وموافقة بشرية إلزامية قبل أي تقديم.'
-                            : 'Passive domain verification, fraud & injection defense, and mandatory sign-off before any submission.'}
+                            ? 'أداة ذكية تفحص أي إعلان وظيفة لمعرفة هل هو آمن أم احتيالي، تقترح وظائف تناسب سيرتك الذاتية، وتجهز مسودة تقديم تنتظر موافقتك قبل أي إرسال.'
+                            : 'An AI safety agent that checks whether any job ad is legitimate or a scam, finds live roles matching your CV, and drafts an application that waits for your approval.'}
                         </p>
 
-                        <div className="flex flex-col sm:flex-row sm:items-center gap-4 pt-2">
-                          <label className="ed-btn-lime inline-flex items-center justify-center gap-2.5 px-7 py-3.5 text-xs sm:text-sm cursor-pointer w-full sm:w-auto">
+                        <div className="flex flex-wrap items-center gap-3 sm:gap-4 pt-1">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const el = document.getElementById('verify-now');
+                              el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                              setTimeout(() => document.getElementById('job-desc-input')?.focus({ preventScroll: true }), 420);
+                            }}
+                            className="ed-btn-lime inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-xs sm:text-sm cursor-pointer w-full sm:w-auto"
+                          >
+                            <ShieldCheck strokeWidth={1.6} className="w-4 h-4" />
+                            <span>{lang === 'ar' ? 'افحص إعلان وظيفة الآن' : 'Check a Job Ad Now'}</span>
+                          </button>
+
+                          <label className="ed-btn-ghost inline-flex items-center justify-center gap-2 px-5 py-3.5 text-xs sm:text-sm cursor-pointer w-full sm:w-auto">
                             {uploadingCv ? (
-                              <Loader2 strokeWidth={1.6} className="w-4 h-4 animate-spin" />
+                              <Loader2 strokeWidth={1.6} className="w-4 h-4 animate-spin text-[#D1D65D]" />
                             ) : (
-                              <FileUp strokeWidth={1.6} className="w-4 h-4" />
+                              <FileUp strokeWidth={1.6} className="w-4 h-4 text-[#D1D65D]" />
                             )}
                             <span>{uploadingCv ? t.uploadingCv : t.uploadCvBtn}</span>
                             <input type="file" accept=".pdf,.txt,.md" onChange={handleUploadCvFile} className="hidden" />
@@ -600,7 +610,7 @@ export default function App() {
                           {!cvText && sampleCv ? (
                             <button
                               onClick={() => handleSaveProfile(sampleCv.text)}
-                              className="inline-flex items-center justify-center sm:justify-start gap-2 text-xs sm:text-sm text-[#F2EEE5]/82 hover:text-[#D1D65D] border-b border-[#F2EEE5]/32 hover:border-[#D1D65D] pb-1.5 transition cursor-pointer"
+                              className="inline-flex items-center justify-center sm:justify-start gap-2 text-xs sm:text-sm text-[#F2EEE5]/82 hover:text-[#D1D65D] border-b border-[#F2EEE5]/32 hover:border-[#D1D65D] pb-1 transition cursor-pointer"
                             >
                               <span>{t.loadSampleCv}</span>
                               <ArrowUpRight strokeWidth={1.4} className="w-3.5 h-3.5 rtl:-scale-x-100" />
@@ -615,8 +625,8 @@ export default function App() {
                       </div>
 
                       {/* Iconic Abstract AI Scanning Reticle Focal Point */}
-                      <div className="lg:col-span-5 flex flex-col items-center justify-center pt-2 lg:pt-0">
-                        <div className="w-full max-w-[230px] sm:max-w-[300px] lg:max-w-[350px]">
+                      <div className="lg:col-span-5 flex flex-col items-center justify-center pt-1 lg:pt-0">
+                        <div className="w-full max-w-[200px] sm:max-w-[260px] lg:max-w-[300px]">
                           <HeroSignalReticle
                             mode={isPaused ? 'paused' : analyzing ? 'scanning' : 'idle'}
                             totalRuns={m?.totalRuns || 0}
@@ -625,32 +635,45 @@ export default function App() {
                         </div>
                       </div>
                     </div>
+
+                    {/* Clear 3-Step "What to do first" Onboarding Strip */}
+                    <div className="mt-8 pt-6 border-t border-[#F2EEE5]/12 grid grid-cols-1 md:grid-cols-3 gap-5">
+                      {[
+                        [
+                          '01',
+                          lang === 'ar' ? 'ابدأ بالصق إعلان أو رفع سيرتك' : 'Paste a job ad or upload your CV',
+                          lang === 'ar'
+                            ? 'ضع نص الإعلان في المربع بالأسفل مباشرةً، أو ارفع ملف سيرتك الذاتية لاقتراح وظائف مناسبة.'
+                            : 'Drop any job posting right below, or upload your CV (PDF/TXT/MD) for tailored live matches.',
+                        ],
+                        [
+                          '02',
+                          lang === 'ar' ? 'فحص أمني بـ 5 طبقات + ذكاء اصطناعي' : '5 passive safety checks + AI review',
+                          lang === 'ar'
+                            ? 'يتحقق الوكيل من النطاق وDNS وRDAP ومؤشرات الاحتيال وحقن الأوامر دون أي فحص هجومي.'
+                            : 'Verifies domain, HTTPS, DNS/RDAP, fraud signals, and hidden prompt injections passively.',
+                        ],
+                        [
+                          '03',
+                          lang === 'ar' ? 'راجع التقرير ووافق بنفسك' : 'Review findings & approve manually',
+                          lang === 'ar'
+                            ? 'لا يُرسل أي طلب تلقائياً — القرار دائماً بيدك مع سجل تدقيق كامل.'
+                            : 'Zero auto-submissions — you review the evidence, match score, and draft before acting.',
+                        ],
+                      ].map(([num, ttl, desc], i) => (
+                        <div key={num} className={`flex items-start gap-3.5 text-start ${i > 0 ? 'md:border-s md:border-[#F2EEE5]/12 md:ps-5' : ''}`}>
+                          <span dir="ltr" className="font-mono text-sm font-bold text-[#D1D65D] pt-0.5 shrink-0">
+                            {num}
+                          </span>
+                          <div className="space-y-1">
+                            <h2 className="text-xs sm:text-sm font-semibold text-[#F2EEE5]">{ttl}</h2>
+                            <p className="text-[11.5px] sm:text-xs text-[#F2EEE5]/70 leading-relaxed">{desc}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </section>
-
-                {/* ─── FULL-WIDTH AGENT MONITORING BAND (Unboxed Dark Wine) ─── */}
-                <FullWidthMonitorBand
-                  lang={lang}
-                  health={health}
-                  metrics={m}
-                  detectedCount={detectedCount}
-                  isPaused={isPaused}
-                  onTogglePause={() => {
-                    setIsPaused((p) => {
-                      const next = !p;
-                      showToast(
-                        next
-                          ? (lang === 'ar' ? 'تم إيقاف المراقبة مؤقتاً.' : 'Monitoring paused.')
-                          : (lang === 'ar' ? 'تم استئناف المراقبة النشطة.' : 'Monitoring resumed.')
-                      );
-                      return next;
-                    });
-                  }}
-                  analyzing={analyzing}
-                  searching={searching}
-                  loadingRecs={loadingRecs}
-                  uploadingCv={uploadingCv}
-                />
 
                 {analyzing && (
                   <div className="band-wine border-b border-[#F2EEE5]/12">
@@ -667,22 +690,231 @@ export default function App() {
                   </div>
                 )}
 
-                {/* ─── BAND I: VERIFICATION SCENARIOS (Rich Burgundy, Borderless Ruled Ledger) ─── */}
-                <section className="band-burgundy py-14 sm:py-20">
+                {/* ─── BAND 01 (TOP PRIORITY): JOB SAFETY CHECKER & LIVE SEARCH ─── */}
+                <section id="verify-now" className="band-burgundy py-12 sm:py-16 border-t border-[#F2EEE5]/10 scroll-mt-16">
+                  <div className="max-w-6xl mx-auto px-5 sm:px-8 space-y-8">
+                    <div className="flex flex-wrap items-end justify-between gap-4 pb-5 border-b border-[#F2EEE5]/12">
+                      <div className="flex items-center gap-3">
+                        <span dir="ltr" className="font-wordmark text-5xl sm:text-6xl font-medium text-[#D1D65D]/35 leading-none">
+                          01
+                        </span>
+                        <div>
+                          <h2 className="font-editorial text-2xl sm:text-4xl font-semibold text-[#F2EEE5] leading-tight">
+                            {lang === 'ar' ? 'فحص إعلان وظيفة والبحث المباشر' : 'Check a Job Ad & Live Search'}
+                          </h2>
+                          <p className="text-xs text-[#F2EEE5]/72 mt-1">
+                            {lang === 'ar'
+                              ? 'الصق بيانات أي إعلان للتحقق من سلامته وملاءمته فوراً، أو ابحث في المصادر الحية.'
+                              : 'Paste any job listing to verify safety and CV fit immediately, or search live feeds.'}
+                          </p>
+                        </div>
+                      </div>
+                      <span dir="ltr" className="font-mono text-[10px] text-[#C7AD74] px-2.5 py-1 rounded-full border border-[#C7AD74]/30">
+                        READ-ONLY · PASSIVE CHECKS
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+                      {/* 7 cols: Prominent Elevated Manual Inspection Card FIRST */}
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          runScan({ ...manual, isSimulated: false });
+                        }}
+                        className="lg:col-span-7 ed-featured-card p-5 sm:p-7 space-y-5"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#F2EEE5]/10">
+                          <p className="lux-micro text-[#D1D65D]">{t.pasteTitle}</p>
+                          <span className="text-[11px] text-[#F2EEE5]/60">
+                            {lang === 'ar' ? 'حقل نص الإعلان مطلوب فقط' : 'Only listing text is required'}
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          <div>
+                            <label className="block text-[11px] text-[#F2EEE5]/74 mb-1.5">{t.companyLabel}</label>
+                            <input
+                              value={manual.company}
+                              onChange={(e) => setManual({ ...manual, company: e.target.value })}
+                              placeholder={lang === 'ar' ? 'مثال: GitLab' : 'e.g. GitLab'}
+                              className="ed-input w-full px-3 py-2.5 text-sm"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] text-[#F2EEE5]/74 mb-1.5">{t.roleLabel}</label>
+                            <input
+                              value={manual.title}
+                              onChange={(e) => setManual({ ...manual, title: e.target.value })}
+                              placeholder={lang === 'ar' ? 'مثال: Software Engineer' : 'e.g. Software Engineer'}
+                              className="ed-input w-full px-3 py-2.5 text-sm"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] text-[#F2EEE5]/74 mb-1.5">{t.urlLabel}</label>
+                            <input
+                              dir="ltr"
+                              value={manual.url}
+                              onChange={(e) => setManual({ ...manual, url: e.target.value })}
+                              placeholder="https://..."
+                              className="ed-input w-full px-3 py-2.5 text-sm text-left"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] text-[#F2EEE5]/74 mb-1.5">{t.emailLabel}</label>
+                            <input
+                              dir="ltr"
+                              value={manual.contactEmail}
+                              onChange={(e) => setManual({ ...manual, contactEmail: e.target.value })}
+                              placeholder="careers@company.com"
+                              className="ed-input w-full px-3 py-2.5 text-sm text-left"
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <label htmlFor="job-desc-input" className="block text-[11px] text-[#F2EEE5]/74 mb-1.5">{t.descLabel}</label>
+                          <textarea
+                            id="job-desc-input"
+                            required
+                            rows={4}
+                            value={manual.description}
+                            onChange={(e) => setManual({ ...manual, description: e.target.value })}
+                            placeholder={t.descPlaceholder}
+                            className="ed-input w-full px-3 py-2.5 text-sm leading-relaxed"
+                          />
+                        </div>
+
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                          <button
+                            type="submit"
+                            disabled={analyzing}
+                            className="ed-btn-lime w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-3.5 text-xs sm:text-sm cursor-pointer"
+                          >
+                            <span>{analyzing ? t.analyzing : t.runScan}</span>
+                            <ArrowUpRight strokeWidth={1.6} className="w-4 h-4 rtl:-scale-x-100" />
+                          </button>
+                          <span className="text-[11px] text-[#F2EEE5]/58">
+                            {lang === 'ar'
+                              ? 'لا يرسل الإعلان أو سيرتك لأي جهة خارجية.'
+                              : 'Never submits or forwards your CV externally.'}
+                          </span>
+                        </div>
+                      </form>
+
+                      {/* 5 cols: Live Public Feed Search */}
+                      <div className="lg:col-span-5 space-y-5 lg:ps-6 lg:border-s lg:border-[#F2EEE5]/12">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="lux-micro text-[#D1D65D]">{t.searchTitle}</p>
+                          <span dir="ltr" className="font-mono text-[10px] text-[#C7AD74]">
+                            {(health?.monitoredSourcesCount ?? 2)} APIs
+                          </span>
+                        </div>
+
+                        <form onSubmit={handleSearchJobs} className="flex gap-2">
+                          <div className="relative flex-1">
+                            <Search strokeWidth={1.35} className="w-3.5 h-3.5 text-[#F2EEE5]/50 absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            <input
+                              type="text"
+                              value={searchQuery}
+                              onChange={(e) => setSearchQuery(e.target.value)}
+                              placeholder={t.searchPlaceholder}
+                              className="ed-input w-full ps-9 pe-3 py-2.5 text-sm"
+                            />
+                          </div>
+                          <button
+                            type="submit"
+                            disabled={searching}
+                            className="ed-btn-ghost px-5 py-2.5 text-xs font-medium cursor-pointer shrink-0"
+                          >
+                            {searching ? t.searching : t.searchBtn}
+                          </button>
+                        </form>
+
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px]">
+                          <span className="text-[#F2EEE5]/45">{lang === 'ar' ? 'سريع:' : 'Quick:'}</span>
+                          {QUICK_SEARCH_TERMS.map((term) => (
+                            <button
+                              key={term}
+                              type="button"
+                              onClick={() => handleSearchJobs(null, term)}
+                              className="text-[#F2EEE5]/75 hover:text-[#D1D65D] border-b border-transparent hover:border-[#D1D65D] pb-0.5 transition cursor-pointer"
+                            >
+                              {term}
+                            </button>
+                          ))}
+                        </div>
+
+                        {searching && (
+                          <div className="space-y-3 pt-2">
+                            <div className="sk-scan-track" />
+                            <div className="sk-skeleton h-14 w-full" />
+                            <div className="sk-skeleton h-14 w-full" />
+                          </div>
+                        )}
+                        {jobsError && <p className="sk-pill-high p-3 text-xs">{jobsError}</p>}
+
+                        {!searching && jobs.length > 0 ? (
+                          <div className="divide-y divide-[#F2EEE5]/12 max-h-[380px] overflow-y-auto pt-2">
+                            {jobs.map((job) => {
+                              const v = resolveFeedVerification(job, metricsData.traces, lang);
+                              const ts = formatShortTimestamp(job.discoveredAt || job.publishedAt, lang);
+                              return (
+                                <div key={job.id} className={`${v.rowCls} ps-4 py-4 flex items-center justify-between gap-3`}>
+                                  <div className="min-w-0 space-y-1">
+                                    <h3 className="text-sm font-semibold text-[#F2EEE5] truncate">{job.title}</h3>
+                                    <p className="text-[11px] text-[#F2EEE5]/64 truncate">
+                                      {job.company} · {job.source || jobsSource}{ts ? ` · ${ts}` : ''}
+                                    </p>
+                                    <span className={`inline-block text-[10px] px-2 py-0.5 font-medium ${v.pillCls}`}>
+                                      {v.label}
+                                    </span>
+                                  </div>
+                                  <button
+                                    disabled={analyzing}
+                                    onClick={() => runScan(job)}
+                                    className="ed-btn-lime shrink-0 px-3 py-1.5 text-[11px] cursor-pointer"
+                                  >
+                                    {t.analyzeBtn}
+                                  </button>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        ) : !searching && jobsSource && !jobsError ? (
+                          <p className="text-xs text-[#F2EEE5]/65 pt-4">{t.noJobsFound}</p>
+                        ) : !searching ? (
+                          <div className="pt-4 border-t border-[#F2EEE5]/10 space-y-2">
+                            <p className="text-xs text-[#F2EEE5]/68 leading-relaxed">
+                              {lang === 'ar'
+                                ? 'المصادر العامة المتاحة للقراءة فقط — تبقى كل نتيجة غير موثّقة حتى تشغيل فحص DNS/RDAP الكامل.'
+                                : 'Read-only public feeds — every listing remains Unverified until passive DNS/RDAP completes.'}
+                            </p>
+                            <p className="font-mono text-[10.5px] text-[#C7AD74]">
+                              {(health?.monitoredSources?.length ? health.monitoredSources : ['Remotive API', 'Arbeitnow API']).join('  ·  ')}
+                            </p>
+                          </div>
+                        ) : null}
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                {/* ─── BAND 02: VERIFICATION SCENARIOS (Deep Plum, Quick One-Click Tests) ─── */}
+                <section className="band-plum py-14 sm:py-18 border-t border-[#F2EEE5]/10">
                   <div className="max-w-6xl mx-auto px-5 sm:px-8">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
                       {/* Editorial Rail (4 cols) */}
                       <div className="lg:col-span-4 space-y-4 lg:sticky lg:top-24">
                         <span dir="ltr" className="font-wordmark text-6xl sm:text-7xl font-medium text-[#D1D65D]/35 leading-none block">
-                          01
+                          02
                         </span>
                         <h2 className="font-editorial text-3xl sm:text-4xl font-semibold text-[#F2EEE5] leading-tight">
                           {t.quickScenarios}
                         </h2>
                         <p className="text-xs sm:text-sm text-[#F2EEE5]/72 leading-relaxed">
                           {lang === 'ar'
-                            ? 'أربعة اختبارات عملية تكشف كيف يميّز الوكيل بين الوظيفة الحقيقية، الاحتيال، الأدلة الناقصة، وحقن الأوامر.'
-                            : 'Four controlled cases showing how JobGuard AI separates legitimate roles, scams, missing evidence, and prompt injections.'}
+                            ? 'ليس لديك إعلان جاهز؟ جرّب أحد الاختبارات الأربعة لترى كيف يميّز الوكيل بين الوظيفة الحقيقية، الاحتيال، الأدلة الناقصة، وحقن الأوامر.'
+                            : 'No ad handy? Click one of four controlled cases showing how JobGuard AI separates legitimate roles, scams, missing evidence, and prompt injections.'}
                         </p>
                         <span className="inline-block lux-micro text-[#D6BF8E] pt-1">
                           {t.demoLabel}
@@ -738,14 +970,38 @@ export default function App() {
                   </div>
                 </section>
 
-                {/* ─── BAND II: JOB INTELLIGENCE FEED (Deep Plum, Open Editorial) ─── */}
-                <section className="band-plum py-14 sm:py-20 border-t border-[#F2EEE5]/10">
+                {/* ─── FULL-WIDTH AGENT MONITORING BAND (Unboxed Dark Wine) ─── */}
+                <FullWidthMonitorBand
+                  lang={lang}
+                  health={health}
+                  metrics={m}
+                  detectedCount={detectedCount}
+                  isPaused={isPaused}
+                  onTogglePause={() => {
+                    setIsPaused((p) => {
+                      const next = !p;
+                      showToast(
+                        next
+                          ? (lang === 'ar' ? 'تم إيقاف المراقبة مؤقتاً.' : 'Monitoring paused.')
+                          : (lang === 'ar' ? 'تم استئناف المراقبة النشطة.' : 'Monitoring resumed.')
+                      );
+                      return next;
+                    });
+                  }}
+                  analyzing={analyzing}
+                  searching={searching}
+                  loadingRecs={loadingRecs}
+                  uploadingCv={uploadingCv}
+                />
+
+                {/* ─── BAND 03: JOB INTELLIGENCE FEED (Rich Burgundy, Open Editorial) ─── */}
+                <section className="band-burgundy py-14 sm:py-20 border-t border-[#F2EEE5]/10">
                   <div className="max-w-6xl mx-auto px-5 sm:px-8 space-y-10">
                     <div className="flex flex-wrap items-end justify-between gap-4 pb-6 border-b border-[#F2EEE5]/14">
                       <div className="space-y-2">
                         <div className="flex items-center gap-3">
                           <span dir="ltr" className="font-wordmark text-5xl sm:text-6xl font-medium text-[#D1D65D]/35 leading-none">
-                            02
+                            03
                           </span>
                           <div>
                             <h2 className="font-editorial text-2xl sm:text-4xl font-semibold text-[#F2EEE5] leading-tight">
@@ -946,191 +1202,6 @@ export default function App() {
                 </section>
               </>
             )}
-
-            {/* ─── BAND III: LIVE DISCOVERY & MANUAL INTAKE (Dark Wine, Open 5 / 7 Split) ─── */}
-            <section className="band-wine py-14 sm:py-20 border-t border-[#F2EEE5]/12">
-              <div className="max-w-6xl mx-auto px-5 sm:px-8 space-y-10">
-                <div className="flex items-center gap-3 pb-5 border-b border-[#F2EEE5]/12">
-                  <span dir="ltr" className="font-wordmark text-5xl sm:text-6xl font-medium text-[#D1D65D]/35 leading-none">
-                    03
-                  </span>
-                  <h2 className="font-editorial text-2xl sm:text-4xl font-semibold text-[#F2EEE5]">
-                    {lang === 'ar' ? 'البحث المباشر والفحص اليدوي' : 'Live Discovery & Manual Inspection'}
-                  </h2>
-                </div>
-
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-start">
-                  {/* 5 cols: Open Live Feed Search */}
-                  <div className="lg:col-span-5 space-y-5 lg:pe-8 lg:border-e lg:border-[#F2EEE5]/12">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="lux-micro text-[#D1D65D]">{t.searchTitle}</p>
-                      <span dir="ltr" className="font-mono text-[10px] text-[#C7AD74]">
-                        {(health?.monitoredSourcesCount ?? 2)} APIs
-                      </span>
-                    </div>
-
-                    <form onSubmit={handleSearchJobs} className="flex gap-2">
-                      <div className="relative flex-1">
-                        <Search strokeWidth={1.35} className="w-3.5 h-3.5 text-[#F2EEE5]/50 absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                        <input
-                          type="text"
-                          value={searchQuery}
-                          onChange={(e) => setSearchQuery(e.target.value)}
-                          placeholder={t.searchPlaceholder}
-                          className="ed-input w-full ps-9 pe-3 py-2.5 text-sm"
-                        />
-                      </div>
-                      <button
-                        type="submit"
-                        disabled={searching}
-                        className="ed-btn-ghost px-5 py-2.5 text-xs font-medium cursor-pointer shrink-0"
-                      >
-                        {searching ? t.searching : t.searchBtn}
-                      </button>
-                    </form>
-
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px]">
-                      <span className="text-[#F2EEE5]/45">{lang === 'ar' ? 'سريع:' : 'Quick:'}</span>
-                      {QUICK_SEARCH_TERMS.map((term) => (
-                        <button
-                          key={term}
-                          type="button"
-                          onClick={() => handleSearchJobs(null, term)}
-                          className="text-[#F2EEE5]/75 hover:text-[#D1D65D] border-b border-transparent hover:border-[#D1D65D] pb-0.5 transition cursor-pointer"
-                        >
-                          {term}
-                        </button>
-                      ))}
-                    </div>
-
-                    {searching && (
-                      <div className="space-y-3 pt-2">
-                        <div className="sk-scan-track" />
-                        <div className="sk-skeleton h-14 w-full" />
-                        <div className="sk-skeleton h-14 w-full" />
-                      </div>
-                    )}
-                    {jobsError && <p className="sk-pill-high p-3 text-xs">{jobsError}</p>}
-
-                    {!searching && jobs.length > 0 ? (
-                      <div className="divide-y divide-[#F2EEE5]/12 max-h-[380px] overflow-y-auto pt-2">
-                        {jobs.map((job) => {
-                          const v = resolveFeedVerification(job, metricsData.traces, lang);
-                          const ts = formatShortTimestamp(job.discoveredAt || job.publishedAt, lang);
-                          return (
-                            <div key={job.id} className={`${v.rowCls} ps-4 py-4 flex items-center justify-between gap-3`}>
-                              <div className="min-w-0 space-y-1">
-                                <h3 className="text-sm font-semibold text-[#F2EEE5] truncate">{job.title}</h3>
-                                <p className="text-[11px] text-[#F2EEE5]/64 truncate">
-                                  {job.company} · {job.source || jobsSource}{ts ? ` · ${ts}` : ''}
-                                </p>
-                                <span className={`inline-block text-[10px] px-2 py-0.5 font-medium ${v.pillCls}`}>
-                                  {v.label}
-                                </span>
-                              </div>
-                              <button
-                                disabled={analyzing}
-                                onClick={() => runScan(job)}
-                                className="ed-btn-lime shrink-0 px-3 py-1.5 text-[11px] cursor-pointer"
-                              >
-                                {t.analyzeBtn}
-                              </button>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    ) : !searching && jobsSource && !jobsError ? (
-                      <p className="text-xs text-[#F2EEE5]/65 pt-4">{t.noJobsFound}</p>
-                    ) : !searching ? (
-                      <div className="pt-4 border-t border-[#F2EEE5]/10 space-y-2">
-                        <p className="text-xs text-[#F2EEE5]/68 leading-relaxed">
-                          {lang === 'ar'
-                            ? 'المصادر العامة المتاحة للقراءة فقط — تبقى كل نتيجة غير موثّقة حتى تشغيل فحص DNS/RDAP الكامل.'
-                            : 'Read-only public feeds — every listing remains Unverified until passive DNS/RDAP completes.'}
-                        </p>
-                        <p className="font-mono text-[10.5px] text-[#C7AD74]">
-                          {(health?.monitoredSources?.length ? health.monitoredSources : ['Remotive API', 'Arbeitnow API']).join('  ·  ')}
-                        </p>
-                      </div>
-                    ) : null}
-                  </div>
-
-                  {/* 7 cols: Open Manual Inspection Intake */}
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      runScan({ ...manual, isSimulated: false });
-                    }}
-                    className="lg:col-span-7 space-y-6"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="lux-micro text-[#D1D65D]">{t.pasteTitle}</p>
-                      <span dir="ltr" className="font-mono text-[10px] text-[#C7AD74]">READ-ONLY</span>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                      <div>
-                        <label className="block text-[11px] text-[#F2EEE5]/70 mb-1.5">{t.companyLabel}</label>
-                        <input
-                          value={manual.company}
-                          onChange={(e) => setManual({ ...manual, company: e.target.value })}
-                          className="ed-input w-full px-3 py-2.5 text-sm"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] text-[#F2EEE5]/70 mb-1.5">{t.roleLabel}</label>
-                        <input
-                          value={manual.title}
-                          onChange={(e) => setManual({ ...manual, title: e.target.value })}
-                          className="ed-input w-full px-3 py-2.5 text-sm"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] text-[#F2EEE5]/70 mb-1.5">{t.urlLabel}</label>
-                        <input
-                          dir="ltr"
-                          value={manual.url}
-                          onChange={(e) => setManual({ ...manual, url: e.target.value })}
-                          placeholder="https://..."
-                          className="ed-input w-full px-3 py-2.5 text-sm text-left"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] text-[#F2EEE5]/70 mb-1.5">{t.emailLabel}</label>
-                        <input
-                          dir="ltr"
-                          value={manual.contactEmail}
-                          onChange={(e) => setManual({ ...manual, contactEmail: e.target.value })}
-                          placeholder="careers@company.com"
-                          className="ed-input w-full px-3 py-2.5 text-sm text-left"
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-[11px] text-[#F2EEE5]/70 mb-1.5">{t.descLabel}</label>
-                      <textarea
-                        required
-                        rows={4}
-                        value={manual.description}
-                        onChange={(e) => setManual({ ...manual, description: e.target.value })}
-                        placeholder={t.descPlaceholder}
-                        className="ed-input w-full px-3 py-2.5 text-sm leading-relaxed"
-                      />
-                    </div>
-
-                    <button
-                      type="submit"
-                      disabled={analyzing}
-                      className="ed-btn-lime w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-3.5 text-xs sm:text-sm cursor-pointer"
-                    >
-                      <span>{analyzing ? t.analyzing : t.runScan}</span>
-                      <ArrowUpRight strokeWidth={1.6} className="w-4 h-4 rtl:-scale-x-100" />
-                    </button>
-                  </form>
-                </div>
-              </div>
-            </section>
           </>
         )}
 
